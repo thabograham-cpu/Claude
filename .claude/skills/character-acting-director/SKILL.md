@@ -24,6 +24,24 @@ The style is grounded, slightly stylised adult 3D comedy (reference: *Do Your Jo
 
 Self-test: `python3 tools/acting.py`.
 
+## Body motion comes from motion capture (`tools/mocap.py`)
+Walking, stopping, turning, idles and weight transfer are **captured human motion**, not code. `acting.py`
+layers looks, faces, emotion posture, nods and gestures on top (`perform(..., body=False)`).
+
+| Step | Does |
+|---|---|
+| Library | 100STYLE (CC BY 4.0, credit in `assets/CREDITS.md`): 100 locomotion styles x idle `ID`, forward walk `FW`, backward `BW`, sidestep `SW`, transitions `TR1`. Downloads on demand to `assets/cache/mocap/`. Useful: `Neutral`, `Heavyset`, `BentKnees` (heavy carrying), `Old`, `Depressed` (tired), `Proud`, `Angry`, `Rushed`, `OnPhoneLeft/Right`, `HandsInPockets`, `ArmsFolded`. |
+| Retarget | `Retarget(rig)`: rotation transfer calibrated on a relaxed standing frame (`REF`). The T-pose vs A-pose difference and twist are handled. Hips translation scales by hip height, so **stride matches leg length**. |
+| States | `compose([dict(clip, t0, t1, rate, mirror, blend, turn, steer), ...])`: clip segments are reusable animation states, crossfaded (quaternion blend, 0.3-0.5 s). Speed comes from the capture, so walking speed always matches stride and cadence. `rate` (or a `(r0, r1)` ramp) slows a walk for strain. `mirror=True` turns a right pivot into a left one. |
+| Root motion | The smoothed hips track and heading drive the object; sway, bob and pelvis rotation stay on the bones. `place(perf, frame, (x, y), heading)` puts the stop exactly on its mark. |
+| Foot locking | `foot_lock`: every planted foot is pinned in world space for its whole contact (analytic 2-bone leg IK, foot keeps its captured roll). The blocking pass prints slide before -> after (measured 18.9 cm -> 0.9 cm through an idle-to-walk blend). |
+| Gestures | `arm_layer`: point / point_up / present / wave_off / carry. Shoulder elevation, then IK shoulder -> elbow -> wrist, with each joint delayed (clavicle 0, upper arm 1, forearm 3, hand 5 frames), anticipation and an overshooting spring. Fingers: `key_hand(rig, side, shape, spans)`. |
+| Carrying | `BentKnees_FW` at `rate` ~0.78 + `carry` on both arms (straight arms, shoulders pulled down) + a forward `lean` with the head counter-rotated to keep the eyes level. Bags hang from the hands on damped pendulums (`bag_swing`). |
+
+**Order matters.** `block()` every character first (root motion keyed), then `perform()` each one, so eye
+lines aim at where the others really are. Clip gaze is neutralised: the acting layer owns every look.
+Worked example: `projects/complainer/movement_test.py`.
+
 ## What the reference does (and what was missing)
 - **Eye lines.** People look at each other, at props and at phones; nobody looks at the camera.
   - Drivers talk to the attendant past the lens.

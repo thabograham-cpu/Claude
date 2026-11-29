@@ -13,3 +13,5 @@ CC-BY assets need this attribution wherever the video is published.
 | GlassVaseFlowers | CC0-1.0 | Eric Chadwick, Rico Cilliers | flowers on the reception desk |
 | DiffuseTransmissionPlant | CC-BY-4.0 / CC0-1.0 | Eric Chadwick, Rico Cilliers | potted plant |
 | WaterBottle | CC0-1.0 | Microsoft | bottle on the desk |
+
+- Motion capture: 100STYLE locomotion capture - Ian Mason, Sebastian Starke, Taku Komura (2022), CC BY 4.0, https://www.ianxmason.com/100style/ ; SOMA-skeleton BVH conversion: huggingface.co/datasets/seu-zuxing/100STYLE-SOMA (CC BY 4.0)
