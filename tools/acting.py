@@ -524,10 +524,12 @@ def target_point(rig, tgt, f, rigs, cache, spec, fps, i):
     return _world_at(ob, f).translation if ob.animation_data else ob.matrix_world.translation.copy()
 
 
-def perform(rig, spec, f0, f1, rigs, poser=None, cache=None, speech=None, fps=24):
+def perform(rig, spec, f0, f1, rigs, poser=None, cache=None, speech=None, fps=24, body=True):
     """Key one character's acting for frames f0..f1: bones (pose blend + offsets), fingers, face, blinks, eyes.
     speech: [lipsync tracks] spoken by this character in the span (apply them with lipsync.apply(body=False)
-    AFTER this call so the mouth wins). Returns the plan (for checks and shot lists)."""
+    AFTER this call so the mouth wins). body=False: a motion-capture layer (tools/mocap.py) owns the body
+    bones; this keys only fingers, face, blinks and eyes and returns the plan, whose "add" offsets the
+    mocap layer applies on top of the capture. Returns the plan (for checks and shot lists)."""
     import bpy, lipsync
     from mathutils import Vector, Quaternion, Euler, Matrix
     cache = cache or PoseCache(rig, poser); n = f1 - f0 + 1
@@ -552,7 +554,7 @@ def perform(rig, spec, f0, f1, rigs, poser=None, cache=None, speech=None, fps=24
     prev = {}
     for i in range(n):
         f = f0 + i; row = pl["base"][i]; add = pl["add"][i]; (rloc, rrot) = pl["root"][i]
-        for pb in body_bones:
+        for pb in (body_bones if body else ()):
             c, _ = chain_of(pb.name); a, b, s = row[c]
             qa, Aa, la = cache.get(a)["q"][pb.name]; qb, Ab, lb = cache.get(b)["q"][pb.name]
             dq = qa.inverted() @ qb; ang, ax = dq.angle, dq.axis
