@@ -505,9 +505,9 @@ class Retarget:
             if changed: bases[i] = self.bases(g)
         return bases
 
-    def bag_swing(self, perf, bases, side, L=0.34, damp=3.5):
+    def bag_swing(self, perf, bases, side, L=0.34, damp=6.0, grip=0.5):
         """Pendulum angles (forward, sideways; rad) of a bag hanging from a hand: driven by the hand's
-        acceleration in the walker's frame. Returns [(world handle pos, heading, ax, ay)] per frame."""
+        acceleration in the walker's frame (grip: the fist resists part of it). Returns [(world handle pos, heading, ax, ay)] per frame."""
         from mathutils import Vector
         fps = self.fps; out = []; pos = []
         for i, bs in enumerate(bases):
@@ -515,11 +515,11 @@ class Retarget:
             pos.append(M @ tail[f"wrist.{side}"])
         th = [0.0, 0.0]; om = [0.0, 0.0]; sub = 4; dt = 1 / fps / sub
         for i in range(len(pos)):
-            a = pos[min(i + 1, len(pos) - 1)] - 2 * pos[i] + pos[max(i - 1, 0)]; a = a * fps * fps
+            a = pos[min(i + 1, len(pos) - 1)] - 2 * pos[i] + pos[max(i - 1, 0)] if 0 < i < len(pos) - 1 else Vector(); a = a * fps * fps
             h = perf["obj"][i][2]; al = _Rz(-h) @ a                                  # in the walker's frame
             for _ in range(sub):
                 for k, ak in ((0, al.y), (1, al.x)):
-                    om[k] += (-(9.81 / L) * math.sin(th[k]) - damp * om[k] - ak / L * math.cos(th[k])) * dt; th[k] += om[k] * dt
+                    om[k] += (-(9.81 / L) * math.sin(th[k]) - damp * om[k] - grip * ak / L * math.cos(th[k])) * dt; th[k] += om[k] * dt
             out.append((pos[i], h, th[0], th[1]))
         return out
 

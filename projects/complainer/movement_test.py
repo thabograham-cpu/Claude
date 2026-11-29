@@ -21,7 +21,7 @@ for n, r in RIGS.items():                                               # clothe
 for n in ("F2", "MGR"): RIGS[n].location = (0, -200, 0)
 for n in ("open_case", "roach_box", "roach", "small_box", "lawbook", "bill", "bugbox"):
     if n in OBJ: OBJ[n].location = (0, -200, 0)
-CART = (-2.25, -0.35, 0); OBJ["cart"].location = CART; OBJ["cart"].rotation_euler = (0, 0, math.radians(20))
+CART = (-3.4, -1.9, 0); OBJ["cart"].location = CART; OBJ["cart"].rotation_euler = (0, 0, math.radians(35))   # clear of INF's entrance
 LINE = 5.2                                                              # INF's line starts here (s)
 ELEV = (8.5, 1.6, 1.3); CARTP = (CART[0], CART[1], 1.0)
 
