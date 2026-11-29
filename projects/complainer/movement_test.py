@@ -49,9 +49,15 @@ F1_SEGS = [dict(clip="BentKnees_FW", t0=48.8, t1=57.2, rate=0.78)]
 CARRY = [dict(side=s, kind="carry", on=0.0, hold_in=True) for s in ("L", "R")]
 LEAN = {"spine03": (3.0, 0, 0), "spine02": (3.0, 0, 0), "neck02": (-2.5, 0, 0), "head": (-2.5, 0, 0)}   # forward lean, eyes level
 
-inf = M.act(RIGS["INF"], INF_SEGS, (0.05, 0.82, math.pi), spec=inf_spec, gestures=inf_gest, rigs=RIGS, speech=[track])
-clk = M.act(RIGS["CLK"], CLK_SEGS, (0.05, 2.62, 0.0), at_frame=0, spec=clk_spec, rigs=RIGS)
-f1 = M.act(RIGS["F1"], F1_SEGS, (1.6, -1.8, math.radians(-75)), at_frame=0, spec=f1_spec, rigs=RIGS, gestures=CARRY, lean=LEAN)
+BLOCK = {"INF": M.block(RIGS["INF"], INF_SEGS, (0.05, 0.82, math.pi)),            # everyone blocked first,
+         "CLK": M.block(RIGS["CLK"], CLK_SEGS, (0.05, 2.62, 0.0), at_frame=0),      # then performed: eye lines
+         "F1": M.block(RIGS["F1"], F1_SEGS, (1.6, -1.8, math.radians(-75)), at_frame=0)}   # see real positions
+DIRECT = {"INF": dict(spec=inf_spec, gestures=inf_gest, speech=[track]), "CLK": dict(spec=clk_spec),
+          "F1": dict(spec=f1_spec, gestures=CARRY, lean=LEAN)}
+res = {}
+for n, (R_, perf, slide) in BLOCK.items():
+    bases, pl = M.perform(RIGS[n], R_, perf, rigs=RIGS, **DIRECT[n]); res[n] = (R_, perf, bases, pl, slide)
+inf, clk, f1 = res["INF"], res["CLK"], res["F1"]
 LS.apply(RIGS["INF"], track, body=False)                                 # the mouth wins over the acting face
 M.key_hand(RIGS["INF"], "L", "point", [(LINE + 0.95, LINE + 1.6)])
 M.key_hand(RIGS["INF"], "R", "point", [(LINE + 1.75, LINE + 2.4)])

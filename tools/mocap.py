@@ -245,6 +245,15 @@ class Retarget:
                 row[n] = qa.slerp(qb, u)
             Gw.append(row); Pw.append(Vector(C @ (X[a][H] * (1 - u) + X[a + 1][H] * u) / 100 * self.scale))
             k = int(round(x)); Cs.append((bool(an["contact"]["L"][k]), bool(an["contact"]["R"][k])))
+        # gaze belongs to the acting layer: remove the clip's mean head-vs-chest yaw (performers glance at the
+        # operator in idles), keep its head micro-motion
+        fwd = lambda q, n: q @ self.Q0[n].inverted() @ Vector((0, -1, 0))
+        yaw = lambda v: math.atan2(v.x, -v.y)
+        d = [yaw(fwd(g["head"], "head")) - yaw(fwd(g["spine01"], "spine01")) for g in Gw]
+        m = math.atan2(sum(math.sin(x) for x in d), sum(math.cos(x) for x in d))
+        Rm = _Rz(-m).to_quaternion()
+        for g in Gw:
+            for n in ("neck01", "neck02", "neck03", "head"): g[n] = Rm @ g[n]
         # root motion: smoothed hips ground track + smoothed heading drive the object; the rest stays on the bones
         fw = [Gw[i]["root"] @ self.Q0["root"].inverted() @ Vector((0, -1, 0)) for i in range(len(ts))]
         h = smooth(np.unwrap([math.atan2(f.x, -f.y) for f in fw]), smooth_s * fps)
@@ -532,19 +541,25 @@ def key_hand(rig, side, shape, spans, fps=24, ramp=4):
                     pb.keyframe_insert("rotation_euler", frame=f)
 
 
-def act(rig, segs, at, f0=1, spec=None, gestures=(), rigs=None, speech=None, lean=None, at_frame=-1, fps=24, lock=True):
-    """One character's performance from motion capture, end to end:
-    segs (animation states, see Retarget.compose) -> placed so that at `at_frame` it stands at
-    at = (x, y, heading rad) -> foot locking -> acting layer (look-at with head lead, eyes, blinks, face,
-    emotion posture, listening nods, speech nods; tools/acting.py spec, body=False) -> lean
-    {bone: (pitch, roll, yaw)} -> arm gestures / carrying (staggered joints, anticipation, overshoot) -> keys.
-    Returns (Retarget, perf, bases, plan, slide (before, after))."""
-    import acting
+def block(rig, segs, at, f0=1, at_frame=-1, fps=24, lock=True):
+    """Blocking pass: animation states composed (Retarget.compose), placed so that at `at_frame` the
+    character stands at at = (x, y, heading rad), feet locked, root motion keyed on the object. Block every
+    character before performing anyone: eye lines aim at where the others actually are.
+    Returns (Retarget, perf, slide (before, after))."""
     R = Retarget(rig, fps); perf = R.compose(segs); R.place(perf, at_frame, at[:2], at[2])
     slide = R.foot_lock(perf) if lock else (0, 0)
-    for i in range(len(perf["G"])):                                   # object first: the acting layer reads its motion
+    for i in range(len(perf["G"])):
         x, y, h = perf["obj"][i]; rig.location = (x, y, 0); rig.rotation_euler = (0, 0, h)
         rig.keyframe_insert("location", frame=f0 + i); rig.keyframe_insert("rotation_euler", frame=f0 + i)
+    return R, perf, slide
+
+
+def perform(rig, R, perf, f0=1, spec=None, gestures=(), rigs=None, speech=None, lean=None, fps=24):
+    """Performance pass on a blocked character: acting layer (look-at with head lead, eyes, blinks, face,
+    emotion posture, listening nods, speech nods; tools/acting.py spec with body=False) -> lean
+    {bone: (pitch, roll, yaw)} -> arm gestures / carrying (staggered joints, anticipation, overshoot) -> keys.
+    Returns (bases, acting plan)."""
+    import acting
     bases = [R.bases(g) for g in perf["G"]]; pl = None
     if spec:
         pl = acting.perform(rig, spec, f0, f0 + len(bases) - 1, rigs or {}, speech=speech, fps=fps, body=False)
@@ -557,7 +572,7 @@ def act(rig, segs, at, f0=1, spec=None, gestures=(), rigs=None, speech=None, lea
     R.add_layer(bases, adds, R.ADD_BONES + tuple(lean or ()))
     R.arm_layer(perf, bases, gestures, fps)
     R.key(perf, f0, bases)
-    return R, perf, bases, pl, slide
+    return bases, pl
 
 
 def _selftest():
