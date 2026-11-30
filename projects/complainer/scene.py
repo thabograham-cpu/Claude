@@ -235,8 +235,9 @@ for s in S:
             sc.frame_set(f); e = r_.matrix_world @ A._eyes_point(r_) - Vector((0, 0, 0.03))
             prev_ = e if prev_ is None else prev_.lerp(e, 0.25); rg.target.location = prev_; rg.target.keyframe_insert("location", frame=f)
     fl = s.get("focus") or ([(0, subj)] if subj in RIGS else [])
-    if fl:
-        C.dof(rg, s.get("fstop", 2.8))
+    if fl:                                                                            # moderate DoF: auto f-stop per size unless set
+        sc.frame_set(f0); fd = (focus_point(fl[0][1], f0, s) - rg.cam.matrix_world.translation).length
+        C.dof(rg, s.get("fstop") or SC.fstop_for(max(rg.cam.data.lens, 1), fd, s["cam"][0]))
         for f in range(f0, f1 + 1):
             sc.frame_set(f); t = (f - f0) / FPS
             cur = [x for x in fl if x[0] <= t] or fl[:1]; a = cur[-1]; prev = cur[-2] if len(cur) > 1 else None
@@ -247,7 +248,8 @@ for s in S:
     m = sc.timeline_markers.new(rg.cam.name, frame=f0); m.camera = rg.cam
     cams.append((s["id"], f0, f1, rg.cam))
     rows.append(dict(id=s["id"], f0=f0, f1=f1, type=f"{s['cam'][0]} {s['cam'][2]}", subject=subj, purpose=s["note"],
-                     **C.describe(rg, f0, f1, subj if rg.cam.data.dof.use_dof else None)))
+                     size=s["cam"][0], character=subj in RIGS, **C.describe(rg, f0, f1, subj if rg.cam.data.dof.use_dof else None)))
+    if rows[-1]["cam_start"] != rows[-1]["cam_end"]: rows[-1]["parallax"] = SC.parallax(rg.cam, f0, f1)
     notes += [f"shot {s['id']}: {w}" for w in A.eyeline_lint(RIGS, s["_specs"], f0, f1)]
     print("SHOT", s["id"], f0, f1)
 with open(os.path.join(HERE, "acting.md"), "w") as fh:
@@ -293,5 +295,11 @@ for ob in list(RIGS.values()) + [OBJ["cart"]]:
 sc.camera = min(sc.timeline_markers, key=lambda m: m.frame).camera
 SC.shotlist(rows, os.path.join(HERE, "shotlist.md"), FPS)
 for w in SC.camera_lint(rows): print("CAMERA LINT:", w)
+recs = []                                                                             # cuts: jump cuts, 180-degree line, sizes
+for r in rows:
+    s_ = next(x for x in S if x["id"] == r["id"]); o_ = Vector(ORIGIN[s_["set"]])
+    recs.append(dict(id=r["id"], set=s_["set"], t0=s_["t0"], t1=s_["t1"], size=r["size"], subject=r["subject"], cam=Vector(r["cam_start"]),
+                     aim=Vector(r["aim_start"]), chars={n: o_ + Vector((c[0], c[1], 0)) for n, c in s_["chars"].items()}))
+for w in SC.lint(recs): print("SHOT LINT:", w)
 sc.frame_set(1)
 print("SCENE built:", len(cams), "shots,", sc.frame_end, "frames")

@@ -19,50 +19,50 @@ def shot(t0, t1, set_, cam, chars=None, props=None, card=None, note="", cam_at=N
 def P(*pts): return dict(path=list(pts))
 WALKERS = {"INF": (0.3, -4.25, 180, "selfie"), "F1": (0.95, -2.85, 0, "film"), "F2": (-0.6, -5.15, 180, "film")}
 DESK = {"INF": (0.1, 0.85, 180, "stand"), "F1": (-1.0, -0.3, 160, "film"), "F2": (1.05, -0.4, 200, "film"), "CLK": (0, 2.6, 0, "stand")}
-shot(0.00, 1.95, "lobby", ("med", "INF", "track"),
+shot(0.00, 1.95, "lobby", ("wide", "INF", "track"),
      {"INF": (0.3, -4.25, 180, "selfie_walk", P((0, 0.45, -6.0, 180), (1.95, 0.3, -4.25, 180))),
       "F1": (0.95, -2.85, 0, "film", P((0, 1.0, -4.6, 10), (1.95, 0.95, -2.85, 5))),
       "F2": (-0.6, -5.15, 180, "film", P((0, -0.55, -6.9, 175), (1.95, -0.6, -5.15, 180)))},
      note="Medium-wide tracking: he strides through the lobby livestreaming, F1 walks backwards filming him, F2 films alongside")
-S[-1].update(cam_path=[(0, (-2.75, -2.7, 1.4), (0.45, -6.0, 1.35), 24), (1.95, (-2.5, -0.95, 1.4), (0.3, -4.25, 1.35), 24)], focus=[(0, "INF")], fstop=4.0)
-shot(1.95, 4.00, "lobby", ("cu", "INF", "34"), dict(WALKERS), note="Medium close-up, slow push: smug to his stream - 'five-star hotels for free'")
-S[-1].update(cam_path=[(0, (-0.5, -3.15, 1.62), "INF", 50), (2.05, (-0.38, -3.38, 1.62), "INF", 50)], focus=[(0, "INF")], fstop=2.8)
-shot(4.00, 5.90, "lobby", ("cu", "INF", "34"), {"INF": (0.3, -4.25, 180, "phone_check_R")}, note="Controlled close-up: 'His trick?' - then his eyes go hunting for a problem")
-S[-1].update(cam_path=[(0, (1.0, -3.3, 1.64), "INF", 60), (1.9, (0.88, -3.45, 1.64), "INF", 60)], focus=[(0, "INF")], fstop=2.0)
+S[-1].update(cam_path=[(0, (-2.75, -2.7, 1.45), (0.45, -5.6, 1.3), 28), (1.95, (-2.5, -0.95, 1.45), (0.3, -3.85, 1.3), 28)], focus=[(0, "INF")])   # leads his path
+shot(1.95, 4.00, "lobby", ("med", "INF", "34"), dict(WALKERS), note="Medium, slow observer arc: who he is, smug to his stream - 'five-star hotels for free'")
+S[-1].update(cam_path=[(0, (-0.75, -2.55, 1.52), "INF", 35), (2.05, (-0.48, -2.45, 1.52), "INF", 35)], focus=[(0, "INF")])
+shot(4.00, 5.90, "lobby", ("mcu", "INF", "34"), {"INF": (0.3, -4.25, 180, "phone_check_R")}, note="Medium close-up hold, his eyes are the beat: 'His trick?' - his eyes go hunting for a problem")
+S[-1].update(cam_path=[(0, (1.35, -2.85, 1.62), "INF", 45), (1.9, (1.35, -2.85, 1.62), "INF", 45)], focus=[(0, "INF")])
 shot(5.90, 8.80, "lobby", ("insert", "bugbox", "34"), {"INF": (0.3, -4.25, 180, "pocket_R")}, props={"small_box": "INF"},
      note="Insert, shallow focus: the little pet-store bug box comes out of his pocket, the lid flips, a cockroach peeks out")
-S[-1].update(insert_on=("bugbox", (0.26, 0.32, 0.16), 70), focus=[(0, "obj:BUGBOX_inf")], fstop=2.0)
+S[-1].update(insert_on=("bugbox", (0.32, 0.39, 0.2), 50), focus=[(0, "obj:BUGBOX_inf")])   # ecu on the story object, room still readable
 # --- arrival ---
 shot(8.80, 10.45, "lobby", ("wide", "INF", "ots"),
      {"CLK": DESK["CLK"], "INF": (0.1, 0.85, 180, "selfie_walk", P((0, 0.25, -0.8, 180), (1.65, 0.1, 0.85, 180))),
       "F1": (-1.0, -0.3, 160, "film", P((0, -1.0, -1.9, 165), (1.65, -1.0, -0.3, 160))),
       "F2": (1.05, -0.4, 200, "film", P((0, 1.1, -2.0, 195), (1.65, 1.05, -0.4, 200)))}, props={"cart": "off"},
-     note="Over the clerk's shoulder: they arrive at reception livestreaming; focus racks from the clerk to him")
-S[-1].update(cam_path=[(0, (0.28, 3.4, 1.72), (0.12, -0.6, 1.45), 30), (1.65, (0.26, 3.36, 1.72), (0.12, 0.2, 1.45), 30)], focus=[(0, "CLK"), (0.5, "INF")], fstop=2.4)
-shot(10.45, 12.00, "lobby", ("med", "F1", "34"), dict(DESK, INF=(0.1, 0.85, 180, "selfie")), props={"cart": "off"},
-     note="Past his shoulder: the two friends working their phones - tap, re-frame, laugh")
-S[-1].update(cam_path=[(0, (-0.05, 1.9, 1.85), (0.0, -0.35, 1.35), 18), (1.55, (0.05, 1.88, 1.85), (0.0, -0.35, 1.35), 18)], focus=[(0, "F1"), (0.85, "F2")], fstop=2.8)
+     note="Wide side angle: they arrive at reception livestreaming; the aim anticipates his path to the counter, the clerk waits")
+S[-1].update(cam_path=[(0, (2.6, 0.3, 1.6), (0.25, -0.4, 1.35), 24), (1.65, (2.45, 0.45, 1.6), (0.05, 1.2, 1.35), 24)], focus=[(0, "INF")])
+shot(10.45, 12.00, "lobby", ("med", "F1", "side"), dict(DESK, INF=(0.1, 0.85, 180, "selfie")), props={"cart": "off"},
+     note="Side two-shot in depth, slow truck: the two friends working their phones - tap, re-frame, laugh")
+S[-1].update(cam_path=[(0, (2.3, 0.5, 1.5), (0.0, -0.4, 1.45), 28), (1.55, (2.21, 0.74, 1.5), (0.0, -0.4, 1.45), 28)], focus=[(0, (0.0, -0.35, 1.55))], fstop=5.6)
 shot(12.00, 13.80, "lobby", ("insert", "cart", "low"), dict(DESK, INF=(0.1, 0.85, 180, "selfie")), props={"cart": (-2.3, 0.6), "cart_from": (-2.3, -0.3)},
      note="Reveal: luggage wheels roll to a stop, the camera cranes up and back - fourteen suitcases")
-S[-1].update(cam_path=[(0, (-1.4, -0.45, 0.16), (-1.8, 0.36, 0.06), 28), (0.55, (-1.4, -0.45, 0.17), (-1.8, 0.36, 0.08), 28),
-                       (1.6, (-1.0, -1.25, 1.65), (-2.3, 0.6, 1.35), 28), (1.8, (-0.98, -1.28, 1.66), (-2.3, 0.6, 1.36), 28)], focus=[(0, "obj:cart")], fstop=4.0)
-shot(13.80, 14.60, "lobby", ("cu", "CLK", "34"), dict(DESK, INF=(0.1, 0.85, 180, "selfie")), props={"cart": (-2.3, 0.6)},
-     note="Comedic beat: the clerk's eyes climb the luggage tower - disbelief")
-S[-1].update(cam_path=[(0, (-0.85, 1.25, 1.62), "CLK", 50), (0.8, (-0.8, 1.31, 1.62), "CLK", 50)], focus=[(0, "CLK")], fstop=2.8)
-shot(14.60, 16.75, "lobby", ("med", "INF", "34"), dict(DESK, INF=(0.1, 0.85, 180, "hand_hip_L")), props={"cart": (-2.3, 0.6)},
-     note="'Desk boy, bags, ninth floor' - lip-synced, snaps on 'bags', points up on 'ninth floor'")
-S[-1].update(cam_path=[(0, (0.95, 2.15, 1.6), "INF", 38), (2.15, (0.9, 2.05, 1.6), "INF", 38)], focus=[(0, "INF")], fstop=2.8)
+S[-1].update(cam_path=[(0, (-1.55, -0.6, 0.25), (-2.25, 0.35, 0.15), 28), (0.55, (-1.55, -0.6, 0.25), (-2.27, 0.45, 0.16), 28),
+                       (1.6, (-1.15, -1.55, 1.55), (-2.3, 0.6, 1.15), 28), (1.8, (-1.14, -1.57, 1.55), (-2.3, 0.6, 1.15), 28)], focus=[(0, "obj:cart")], fstop=5.6)   # the tower has depth: keep it all sharp
+shot(13.80, 14.60, "lobby", ("mcu", "CLK", "34"), dict(DESK, INF=(0.1, 0.85, 180, "selfie")), props={"cart": (-2.3, 0.6)},
+     note="Reaction hold: the clerk's eyes climb the luggage tower - disbelief")
+S[-1].update(cam_path=[(0, (0.4, 1.15, 1.62), "CLK", 45), (0.8, (0.4, 1.15, 1.62), "CLK", 45)], focus=[(0, "CLK")])
+shot(14.60, 16.75, "lobby", ("med", "INF", "ots"), dict(DESK, INF=(0.1, 0.85, 180, "hand_hip_L")), props={"cart": (-2.3, 0.6)},
+     note="Medium over the clerk's shoulder, held: 'Desk boy, bags, ninth floor' - lip-synced, snaps on 'bags', points up on 'ninth floor'")
+S[-1].update(cam_path=[(0, (0.5, 3.5, 1.72), "INF", 45), (2.15, (0.5, 3.5, 1.72), "INF", 45)], focus=[(0, "INF")])
 shot(16.75, 17.75, "lobby", ("med", "INF", "ots"), dict(DESK, INF=(0.1, 0.85, 180, "point_up_R")), props={"cart": (-2.3, 0.6)},
      note="'Elevators for VIPs': his pointing arm swings to the elevators; the camera pans with it and focus racks to the VIP sign")
-S[-1].update(cam_path=[(0, (-0.35, -0.95, 1.65), (0.05, 0.8, 2.0), 30), (0.25, (-0.35, -0.95, 1.65), (0.1, 0.8, 2.0), 30),
-                       (0.85, (-0.3, -0.92, 1.68), (10.59, 2.5, 2.8), 30), (1.0, (-0.3, -0.92, 1.68), (10.59, 2.5, 2.82), 30)],
-              focus=[(0, "INF"), (0.45, (10.59, 2.5, 3.05))], fstop=2.8)
-shot(17.75, 19.00, "lobby", ("cu", "CLK", "34"), dict(DESK, INF=(0.1, 0.85, 180, "point_up_R")), props={"cart": (-2.3, 0.6)},
-     note="The clerk looks to the VIP elevator, then the fourteen bags - it lands")
-S[-1].update(cam_path=[(0, (0.75, 1.2, 1.6), "CLK", 50), (1.2, (0.7, 1.28, 1.6), "CLK", 50)], focus=[(0, "CLK")], fstop=2.8)
+S[-1].update(cam_path=[(0, (0.5, -0.85, 1.65), (0.0, 2.6, 1.6), 30), (0.25, (0.5, -0.85, 1.65), (0.05, 2.6, 1.62), 30),
+                       (0.85, (0.62, -0.78, 1.67), (10.59, 2.5, 2.8), 30), (1.0, (0.62, -0.78, 1.67), (10.59, 2.5, 2.82), 30)],
+              focus=[(0, "INF"), (0.45, (10.59, 2.5, 3.05))])   # the pan follows his arm; focus goes where he points
+shot(17.75, 19.00, "lobby", ("mcu", "CLK", "34"), dict(DESK, INF=(0.1, 0.85, 180, "point_up_R")), props={"cart": (-2.3, 0.6)},
+     note="Reaction hold, wider angle: the clerk looks to the VIP elevator, then the fourteen bags - it lands")
+S[-1].update(cam_path=[(0, (1.25, 1.25, 1.55), "CLK", 40), (1.2, (1.25, 1.25, 1.55), "CLK", 40)], focus=[(0, "CLK")])
 shot(19.00, 20.95, "stairs", ("wide", "CLK", "side"), {"CLK": (0, 0.4, 180, "carry_two", P((0, 0, -0.05, 180), (1.95, 0, 0.8, 180)))}, props={"bags_on": "CLK"},
      note="Low angle from the steps above, backing up the flight: the clerk hauls all fourteen bags, step by step; he stops and looks up")
-S[-1].update(cam_path=[(0, (0.42, 1.85, 1.48), (0, 0.0, 1.25), 18), (2.0, (0.42, 2.35, 1.78), (0, 0.8, 1.6), 18)], focus=[(0, "CLK")], fstop=4.0,
+S[-1].update(cam_path=[(0, (0.42, 1.85, 1.48), (0, 0.0, 1.25), 18), (2.0, (0.42, 2.35, 1.78), (0, 0.8, 1.6), 18)], focus=[(0, "CLK")],
              stairs_steps=[(0.45, "R", 0), (1.1, "L", 1), (1.75, "R", 2)])
 shot(20.95, 21.95, "stairs", ("wide", "CLK", "pov:CLK:head"), {"CLK": (0, 0.8, 180, "carry_two")}, props={"bags_on": "CLK"},
      note="His POV straight up the stairwell: nine floors of switchbacks")
@@ -127,21 +127,21 @@ shot(132.60, 134.20, "hall", ("cu", "door404", "front"), props={"roach_on": "hal
 # zoom_in/out, dolly_zoom, whip_pan, follow; plus fstop/focus/rack_to/rack_at (DoF) and handheld
 MOVES = {
     21: {"handheld": 0.8},                                                # fake panic for the stream
-    23: {"move": "zoom_in", "amount": 1.3, "handheld": 1.0},             # manager panics
-    28: {"move": "zoom_in", "amount": 1.8},                               # the hiss
+    23: {"handheld": 0.3},                                                # manager panics (his body moves; the camera holds)
+    28: {"move": "dolly_in", "amount": 0.08},                             # the hiss: object ecu, a breath of physical travel
     34: {"move": "pan_left", "amount": 12},                               # leaving the pet store
-    35: {"move": "dolly_in", "amount": 1.0},                              # he strolls up
+    35: {"move": "anticipate", "subject": "INF", "lead": 12},             # he strolls up: the aim leads his walk
     40: {"handheld": 0.5},                                                # laughing
-    41: {"fstop": 2.0, "focus": "INF", "rack_to": "CLK", "rack_at": 0.7},  # 'cry?' then focus snaps to the clerk
-    42: {"move": "dolly_in", "amount": 0.35},                             # slow push: the thing he didn't expect
-    47: {"move": "dolly_zoom", "amount": 1.8},                            # his face drops (vertigo)
-    48: {"fstop": 2.2, "focus": "INF", "rack_to": "F1", "rack_at": 0.6},  # lawyer on speaker, focus to the filming friend
+    41: {"focus": "INF", "rack_to": "CLK", "rack_at": 0.7},              # 'cry?' then focus goes to the clerk (his answer is next)
+    42: {"handheld": 0.08},                                               # hold: the thing he didn't expect (no push on emphasis)
+    47: {"handheld": 0.08},                                               # his face drops: the face does it, the camera holds
+    48: {"move": "truck_right", "amount": 0.3},                           # lawyer on speaker: slow side drift, both in focus
     53: {"move": "crane_up", "amount": 0.6},                              # robes reveal
-    56: {"move": "dolly_in", "amount": 0.15},                             # 'Then, I smiled'
-    58: {"move": "zoom_in", "amount": 1.4},                               # doors close in his face
+    56: {"handheld": 0.06},                                               # 'Then, I smiled'
+                                                                          # 58 doors close in his face: a hold, the doors move
     59: {"move": "crane_down", "amount": 1.0},                            # carrying down the stairs
     62: {"move": "dolly_in", "amount": 2.0},                              # down the corridor
-    63: {"move": "zoom_in", "amount": 1.5},                               # ROOM 404
+    63: {"move": "dolly_in", "amount": 0.4},                              # ROOM 404: physical push on the object
 }
 for _s in S:
     _s["move"] = MOVES.get(_s["id"])

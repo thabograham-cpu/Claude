@@ -30,15 +30,38 @@ The worked example is `projects/camera-demo/coverage.py` (12 shots in the hotel 
   - The camera moves in 80% of frames, mostly slow physical drift and push.
   - Fast moves are kept for transitions and action.
   - Every move shows parallax (0.3–0.6 px of residual motion), so there are no digital push-ins or crop zooms.
-- **Dialogue:**
-  - Close or medium coverage, often over a shoulder, with a foreground windshield or door out of focus.
-  - The camera mostly holds, with a whisper of handheld shake.
-- **Depth of field:** shallow throughout. Focus is on the speaker; foreground and background melt.
-- **Angles:** chosen for the beat. Examples:
-  - low on the driver in the car;
-  - high or overhead for the intersection;
-  - an insert for the card reader;
-  - a reaction close-up for "Did I ask?".
+- **Shot sizes (re-measured frame by frame):**
+  - Interactions are **medium** or **medium-wide**, usually three-quarter or over the shoulder, with both people and the room readable. Examples: Frank at the counter, the bill, the card.
+  - **Close-ups are rare and earned.** They come only where the face is the information: "Did I ask?", "Do your job", "Forty-two hundred", "You?!".
+  - **Extreme close-ups are for objects:** the bill, the pump display, the card reader, the name tag.
+  - **Wides are for geography:** a high wide over the intersection, a street wide for the breakdown.
+- **Depth of field is moderate, not shallow.**
+  - The subject is always sharp.
+  - Backgrounds soften but stay readable (pegboard, cars, signs), at about 0.5% of frame height in mediums and about 1% in close-ups.
+  - Strong blur appears only in object inserts and in the odd motivated foreground/background split.
+- **The camera is an observer standing in the place.**
+  - **Movement:** slow drift and side travel with parallax. Movement tracks people who move and leads where they are going, and it holds when the actors provide the motion.
+  - **Pans have a reason:** each one follows an action or reveals an object.
+  - **No push-in or zoom on emphasis.** Emphasis comes from the cut to a new size or angle.
+- **Angles vary from shot to shot:** side, three-quarter, over the shoulder, low on legs and feet for action, high for geography. Consecutive shots never repeat the same move.
+
+## Rules (checked by `SC.camera_lint` and `SC.lint`)
+| Rule | How it is enforced |
+|---|---|
+| Medium is the default for interactions | `PURPOSE["dialogue"]` is a medium over-the-shoulder; lint flags more than a third of character shots being close-ups |
+| Close-ups only when a face carries the beat | lint flags a `cu`/`ecu` on a character whose purpose has no face beat (react, eyes, disbelief, lands...) |
+| Extreme close-ups for objects | `ecu`/`insert` are for props; `fstop_for` lets only them blur the room (2%) |
+| No zoom toward a character on emphasis | lint flags `zoom_in`/`dolly_zoom` on characters, and push-ins within 5 shots of another |
+| Moderate depth of field; faces never soft | `SC.fstop_for(lens, focus_dist, size)` picks the widest f-stop under `BLUR_MAX[size]` with the face (±0.12 m) sharp; the build uses it whenever a shot sets no `fstop`; lint flags background blur over 1.25× the limit and depth of field thinner than a face |
+| Rack focus only when the story moves the eye | one focus target per shot unless the purpose names the shift (a reveal, a line answered) |
+| Physical movement, parallax | dolly, truck, crane or arc instead of zoom; `parallax()` above 0.02; lens fixed inside a shot |
+| No repeated movement patterns | lint flags the same move kind in two consecutive shots |
+| Smooth starts and stops | smootherstep moves; `cam_path` keys are Bezier with zero velocity at both ends |
+| Tracking anticipates | `track(..., lead=)`, `follow(..., lead=)`, or `cam_path` aim keys placed ahead of the walker |
+| Stationary is allowed | hold when the actors move enough; lint flags more than 70% of shots moving |
+| Spatial continuity | lint flags 180° line crossings and jump cuts; keep every desk shot on one side of the axis |
+
+Write a **timestamped camera plan** first. Each row gives time, duration, purpose, subject, framing, movement, focus target and why. Review it before building. Example: `projects/complainer/camera_plan.md`.
 
 ## Workflow (the order matters)
 ```
@@ -83,7 +106,8 @@ C.hold(r, 1, 48)                          # intentional static hold: every chann
 C.handheld(r, 0.12, f0=1, f1=48)          # subtle operator drift, limited to one shot, soft 6-frame ramps
 C.whip_pan(r, 40, 46, 70); C.motion_blur(True)
 C.path(r, [(0,-5,1.6), (3,-3,2), (4,0,1.6)], 1, 96)  # camera rides a curve
-C.dof(r, 2.0, focus=hero, bone="head"); C.rack_focus(r, 40, 56, bill, clerk, bone_b="head")
+C.dof(r, SC.fstop_for(r.cam.data.lens, 2.0, "med"), focus=hero, bone="head")   # moderate DoF (default f/4)
+C.rack_focus(r, 40, 56, bill, clerk, bone_b="head")                             # only when the story moves the eye
 C.follow_focus(r, hero, 1, 96, bone="head")       # focus rides a walker while the camera holds
 ```
 `handheld` strength: 0.08–0.15 is the dialogue whisper (the reference), 0.3–0.6 documentary, 1.0+ panic.
@@ -104,7 +128,7 @@ aim = SC.aim_point(head, "cu", pos, 55)                       # eyes on the uppe
 - **Line of sight:** `place()` ray-casts. Pass the subject's own meshes, and any props they hold, in `ignore`.
   - **Assert `info["clear"] >= 0.75`.** A blocked placement otherwise parks the camera inside someone.
 - **Dialogue:** `reverse_pair` keeps both cameras on one side of the A–B line, so eye-lines match across the cut. Hold both shots.
-- **Reaction close-up:** a 50–60 mm lens, a hold, handheld of 0.1 or less, and f/2. No move competes with the face.
+- **Reaction shot:** a medium close-up at 40–50 mm, held, with handheld of 0.08 or less and the f-stop from `fstop_for` (usually f/4–5.6). No move competes with the face.
 - **Narrow spaces** (stairwells, corridors): shoot along the space, not across it.
 
 ## 4. Direction: when the camera moves
@@ -113,9 +137,9 @@ aim = SC.aim_point(head, "cu", pos, 55)                       # eyes on the uppe
 | Purpose | Size / angle | Camera |
 |---|---|---|
 | establish | wide, high | slow arc (parallax on foreground pillars) |
-| dialogue | mcu, OTS | **hold** + handheld 0.12 |
-| reaction | cu | **hold** + handheld 0.1 |
-| realise | cu | slow push (0.25 m) after a short delay |
+| dialogue | **med**, OTS | **hold** + handheld 0.08 |
+| reaction | mcu (cu only when the face is the beat) | **hold** + handheld 0.08 |
+| realise | mcu | **hold**: no push-in on emphasis |
 | action | med | `follow` (tracking) |
 | anticipate | wide | aim leads the subject (`lead`) |
 | reveal | wide | `reveal` past a foreground object |
@@ -164,6 +188,7 @@ Hand-directed shots in a `shots.py` entry:
 
 What went wrong first time, and the fix:
 - **Aim close-ups at the eyes, never at the body's footprint.** At 60–75 mm a 1 m close-up frame is under 30 cm wide. Aiming at the rig origin put the face outside it.
+- **Mediums first. The first remake's close-ups were too many and too tight** (50–70 mm at f/2–2.8, a face filling the frame for a line of description). They are now mediums and medium close-ups with `fstop_for` apertures. A close-up is kept only where the face is the joke.
 - **Close-up eye lines stay at eye level, within about 35° of the camera axis.** A look at the floor in a close-up shows the top of the head.
 - **Nothing between the camera and the subject.** A walker crossing a tracking shot, a big prop in a tight insert, or the subject's own back in an over-the-shoulder all bury the subject. Block the extras on the far side.
 - **Stair climbs: shoot from the steps above.** Use a low angle at tread height, backing up as the character climbs. A side view from inside a narrow well is all luggage and handrail.
@@ -175,8 +200,8 @@ What went wrong first time, and the fix:
 |------|-------|-------|
 | Establishing / geography | 18-24 mm | watch edge stretch; keep verticals straight |
 | Story / medium / tracking | 28-35 mm | natural; good for moving with people |
-| Dialogue OTS / close-up | 40-60 mm | compression flatters faces; f/2-2.8 |
-| Insert / macro detail | 50-85 mm | f/1.8-2.8; rack to the person who reacts |
+| Dialogue OTS / medium close-up | 35-50 mm | f-stop from `fstop_for` (f/4-5.6 typical): the room stays readable |
+| Insert / macro detail | 50-70 mm | `fstop_for(..., "insert")` (f/8-16 at under 0.6 m): the object stays sharp edge to edge |
 
 ## Constraints
 MUST:
@@ -193,7 +218,9 @@ MUST NOT:
 - use linear eases on starts and stops;
 - zoom more than ×1.35 without a motive;
 - cross the 180° line by accident;
-- rack focus without a reason to look elsewhere.
+- rack focus without a reason to look elsewhere;
+- push in or zoom toward a character because the narration emphasizes something;
+- use f/2–2.8 close to a face (the face goes soft and the room smears).
 
 Cost: DoF and motion blur add roughly 10–30% render time on CPU.
 

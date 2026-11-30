@@ -16,6 +16,29 @@ SIZE_H = {"ecu": 0.30, "cu": 0.55, "mcu": 0.85, "med": 1.30, "full": 2.30, "wide
 EYE_LINE = {"ecu": 0.55, "cu": 0.66, "mcu": 0.68, "med": 0.70, "full": 0.78}  # target screen height of the eyes
 
 
+# ---------------------------------------------------------------- depth of field (moderate, like the reference)
+# Background blur limit per size, as a fraction of frame height (circle of confusion of a point 3 m behind the subject).
+# "Do Your Job": interactions keep the room readable (~0.5%), close-ups soften it (~1%), only object inserts melt it.
+BLUR_MAX = {"wide": 0.005, "full": 0.005, "med": 0.005, "mcu": 0.008, "cu": 0.010, "ecu": 0.020, "insert": 0.020}
+STOPS = (2.0, 2.8, 4.0, 5.6, 8.0, 11.0, 16.0)
+
+
+def blur(lens, fstop, focus_d, d, sensor=24.0):
+    """Blur disc of a point d m away when focused at focus_d m, as a fraction of frame height (thin lens)."""
+    f = lens / 1000.0
+    return f * f * abs(d - focus_d) / (fstop * d * max(1e-6, focus_d - f)) / (sensor / 1000.0)
+
+
+def fstop_for(lens, focus_d, size="med", behind=3.0, depth=None, sensor=24.0):
+    """Widest standard f-stop that keeps the background (behind m past focus) under BLUR_MAX[size] and the
+    subject's own depth (+-depth m: a face 0.12, an insert object 0.05) sharp (< 0.15% of frame height)."""
+    depth = depth or (0.05 if size in ("insert", "ecu") else 0.12)
+    for n in STOPS:
+        if blur(lens, n, focus_d, focus_d + behind, sensor) <= BLUR_MAX.get(size, 0.005) and \
+           blur(lens, n, focus_d, max(0.05, focus_d - depth), sensor) <= 0.0015: return n
+    return STOPS[-1]
+
+
 def distance_for(size, lens, sensor=24.0, height=None):
     """Distance that makes `size` (or an explicit visible height in m) fill the frame vertically."""
     return (height or SIZE_H[size]) * lens / sensor
@@ -163,13 +186,13 @@ PRINCIPALS = ("INF", "CLK", "MGR")
 # something (reference: steady handheld-feel coverage, moves reserved for action, reveals and transitions).
 PURPOSE = {
     "establish": dict(size="wide", vertical="high", move={"move": "arc", "amount": 14, "radius": -0.4}),
-    "dialogue":  dict(size="mcu", framing="ots", move={"move": "hold", "handheld": 0.12}),
-    "reaction":  dict(size="cu", move={"move": "hold", "handheld": 0.1}),
-    "realise":   dict(size="cu", move={"move": "push", "amount": 0.25, "delay": 0.2}),
+    "dialogue":  dict(size="med", framing="ots", move={"move": "hold", "handheld": 0.08}),   # medium is the default
+    "reaction":  dict(size="mcu", move={"move": "hold", "handheld": 0.08}),                 # cu only if the face IS the beat
+    "realise":   dict(size="mcu", move={"move": "hold"}),                                   # no push-in on emphasis
     "action":    dict(size="med", move={"move": "follow", "amount": 0.85}),
     "anticipate": dict(size="wide", move={"move": "anticipate", "lead": 12}),
     "reveal":    dict(size="wide", move={"move": "reveal"}),
-    "insert":    dict(size="insert", vertical="high", move={"move": "hold"}),
+    "insert":    dict(size="insert", vertical="high", move={"move": "hold"}),               # ecu/insert: objects, not faces
     "power":     dict(size="med", vertical="low", move={"move": "hold"}),
     "vulnerable": dict(size="med", vertical="high", move={"move": "hold"}),
     "geography": dict(size="wide", vertical="overhead", move={"move": "hold"}),
@@ -201,16 +224,45 @@ MOVING = ("dolly", "move", "truck", "pedestal", "crane", "pan", "tilt", "whip_pa
           "dolly_zoom", "path", "track", "anticipate", "follow", "reveal")
 
 
-def camera_lint(rows, max_moving=0.7, max_zoom=1.35):
-    """rows: shot-list dicts (see shotlist()). Flags camera language that reads as automatic, not operated."""
+CLOSE = ("cu", "ecu")
+FACE_BEAT = ("react", "reaction", "face", "eyes", "expression", "disbelief", "shock", "smile", "smirk", "drops", "realis", "lands")
+PUSH = ("dolly_in", "push", "zoom_in", "dolly_zoom")
+
+
+def camera_lint(rows, max_moving=0.7, max_zoom=1.35, max_close=0.34):
+    """rows: shot-list dicts (see shotlist()); optional size ("med", "cu"...), focus_dist (m), character (bool).
+    Flags camera language that reads as automatic, not operated: over-moving, repeated moves, zooms, emphasis
+    push-ins, unjustified close-ups, and depth of field that blurs the room or the subject's face."""
     out = []
+    size = lambda r: r.get("size") or r["type"].split()[0]
+    people = [r for r in rows if r.get("character", True) and size(r) not in ("insert",)]
+    close = [r for r in people if size(r) in CLOSE]
+    if people and len(close) / len(people) > max_close:
+        out.append(f"{len(close)}/{len(people)} character shots are close-ups - medium is the default for interactions")
+    for r in close:
+        if r.get("character", True) and not any(k in r.get("purpose", "").lower() for k in FACE_BEAT):
+            out.append(f"shot {r['id']}: {size(r)} without a face beat in its purpose - use a medium (close-ups are for expressions)")
+    for i, r in enumerate(rows):
+        if any(r["movement"].startswith(p) or f"; {p}" in r["movement"] for p in PUSH) and r.get("character", True):
+            if any(k in r["movement"] for k in ("zoom_in", "dolly_zoom")):
+                out.append(f"shot {r['id']}: zooms toward a character - don't zoom on emphasis; hold, or move the camera for a reason")
+            elif any(any(r2["movement"].startswith(p) for p in PUSH) for r2 in rows[max(0, i - 4):i]):
+                out.append(f"shot {r['id']}: another push-in within 5 shots - emphasis by pushing in becomes a tic")
+        if r.get("fstop") and r.get("focus_dist"):
+            b = blur(max(r["lens_start"], r["lens_end"]), r["fstop"], r["focus_dist"], r["focus_dist"] + 3.0)
+            lim = BLUR_MAX.get(size(r), 0.005)
+            if b > lim * 1.25: out.append(f"shot {r['id']}: background blur {b * 100:.1f}% of frame (limit {lim * 100:.1f}% for {size(r)}) - "
+                                         f"f/{fstop_for(max(r['lens_start'], r['lens_end']), r['focus_dist'], size(r))} keeps it moderate")
+            dep = 0.05 if size(r) in ("insert", "ecu") else 0.12                       # a face, or an object
+            if blur(max(r["lens_start"], r["lens_end"]), r["fstop"], r["focus_dist"], max(0.05, r["focus_dist"] - dep)) > 0.003:
+                out.append(f"shot {r['id']}: depth of field thinner than a face at f/{r['fstop']} - the subject goes soft")
     kinds = [tuple(sorted({m.split()[0] for m in r["movement"].split("; ") if m.split() and m.split()[0] in MOVING})) for r in rows]
     moving = [k for k in kinds if k]
     if rows and len(moving) / len(rows) > max_moving:
         out.append(f"camera moves in {len(moving)}/{len(rows)} shots - hold some beats still (dialogue, reactions)")
-    for i in range(2, len(rows)):
-        if kinds[i] and kinds[i] == kinds[i - 1] == kinds[i - 2]:
-            out.append(f"shot {rows[i]['id']}: third '{'+'.join(kinds[i])}' in a row - vary the move or hold")
+    for i in range(1, len(rows)):
+        if kinds[i] and kinds[i] == kinds[i - 1]:
+            out.append(f"shot {rows[i]['id']}: same '{'+'.join(kinds[i])}' as the shot before - vary the move or hold")
     for r in rows:
         z = max(r["lens_start"], r["lens_end"]) / min(r["lens_start"], r["lens_end"])
         if z > max_zoom: out.append(f"shot {r['id']}: lens changes x{z:.2f} - dolly instead of zooming (keeps parallax)")
@@ -297,9 +349,17 @@ def _selftest():
     assert lo.z < 1.0 and hi.z > 3.5, (lo, hi)
     assert choose("dialogue")["move"]["move"] == "hold" and choose("action", size="wide")["size"] == "wide"
     rows = [dict(id=i, f0=1 + 24 * i, f1=24 + 24 * i, type="cu", subject="X", purpose="p", cam_start=(0, 0, 1), cam_end=(1, 0, 1),
-                 lens_start=35, lens_end=35 if i else 60, focus="X", fstop=2.0, movement="truck +1.00 m", parallax=0.01) for i in range(4)]
+                 lens_start=35, lens_end=35 if i else 60, focus="X", fstop=2.0, movement="truck +1.00 m", parallax=0.01,
+                 focus_dist=1.0) for i in range(4)]
     w = "\n".join(camera_lint(rows))
-    assert "moves in 4/4" in w and "third 'truck'" in w and "x1.71" in w and "barely travels" in w, w
+    assert "moves in 4/4" in w and "same 'truck'" in w and "x1.71" in w and "barely travels" in w, w
+    assert "4/4 character shots are close-ups" in w and "without a face beat" in w, w
+    assert "background blur" in w and "thinner than a face" in w, w                # f/2 at 1 m: room melts, face soft
+    rows2 = [dict(rows[0], id=9, type="cu", purpose="reaction: disbelief", movement="zoom_in 35->45", fstop=4.0, focus_dist=1.6, lens_start=45, lens_end=45)]
+    w2 = "\n".join(camera_lint(rows2)); assert "zooms toward" in w2 and "without a face beat" not in w2 and "background blur" not in w2, w2
+    # depth of field: thin-lens numbers, and the f-stop picker lands where the reference does
+    assert abs(blur(50, 4, 2.0, 1e9) - 0.05 ** 2 / (4 * 1.95) / 0.024) < 1e-9
+    assert fstop_for(35, 2.0, "med") in (4.0, 5.6) and fstop_for(70, 0.45, "insert") >= 11 and fstop_for(45, 1.6, "mcu") <= 5.6
     # parallax: a pan gives none, a truck gives plenty
     cd = bpy.data.cameras.new("PX"); co = bpy.data.objects.new("PX", cd); bpy.context.scene.collection.objects.link(co)
     co.location = (0, -5, 1.5); co.rotation_euler = (math.pi / 2, 0, 0); co.keyframe_insert("location", frame=1)

@@ -283,7 +283,7 @@ def handheld(r, strength=0.25, scale=14.0, f0=None, f1=None):
 
 
 # ---------------------------------------------------------------- focus
-def dof(r, fstop=2.8, focus=None, bone=None, blades=0):
+def dof(r, fstop=4.0, focus=None, bone=None, blades=0):
     """Enable depth of field; focus empty placed on the subject (or keep it on the aim)."""
     d = r.cam.data.dof; d.use_dof = True; d.aperture_fstop = fstop; d.aperture_blades = blades
     d.focus_object = r.focus
@@ -319,6 +319,8 @@ def describe(r, f0, f1, focus_name=None):
     d = r.cam.data.dof
     out["fstop"] = round(d.aperture_fstop, 1) if d.use_dof else None
     out["focus"] = focus_name or ("aim" if not d.use_dof else r.focus.name)
+    _at(f0); bpy.context.view_layer.update()
+    out["focus_dist"] = round((r.focus.matrix_world.translation - r.cam.matrix_world.translation).length, 2) if d.use_dof else None
     moves = [f"{m} {x}".strip() for m, a, b, x in r.log if (a, b) == (0, 0) or (a <= f1 and b >= f0)]
     out["movement"] = "; ".join(moves) or "static"
     return out
@@ -362,7 +364,7 @@ def apply(r, spec, f0, f1, subjects=None):
             reveal(r, g0, f1, occ, so, bone=sb_, side=spec.get("side", 0), ease=e)
     else: raise ValueError(f"unknown camera move {m!r}")
     if "fstop" in spec or "focus" in spec:
-        dof(r, spec.get("fstop", 2.8), *sub(spec.get("focus")))
+        dof(r, spec.get("fstop", 4.0), *sub(spec.get("focus")))
     if spec.get("follow_focus"):
         fo, fb = sub(spec["follow_focus"]); follow_focus(r, fo, f0, f1, bone=fb)
     if "rack_to" in spec:

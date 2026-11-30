@@ -201,7 +201,7 @@ def head(rig):
     bpy.context.view_layer.update(); return rig.matrix_world @ rig.pose.bones["head"].head
 
 
-LENS = {"wide": 20, "med": 30, "cu": 40, "ecu": 50, "insert": 40}
+LENS = {"wide": 20, "med": 32, "mcu": 45, "cu": 50, "ecu": 50, "insert": 50}
 ANGLE = {"34": 35, "side": 90, "back": 180}
 
 
