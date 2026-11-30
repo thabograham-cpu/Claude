@@ -117,7 +117,7 @@ def shot(t0, t1, name, keys, lens, subject, size, **kw):
 shot(0.0, 2.04, "A1_entrance", [(0, (0.8, -2.55, 1.55)), (2.04, (0.85, -1.6, 1.55))], 24, "INF", "wide", lead=0.25, drop=0.3)
 # 2  2.04-4.00  medium three-quarter from his right, panning with him as he slows: 'five-star hotels for free' - the sweep of
 #    the lobby to his selfie camera; F2 filming behind him
-shot(2.04, 4.0, "A2_med", [(0, (1.95, -4.45, 1.55)), (1.96, (1.85, -4.1, 1.55))], 35, "INF", "med", lead=0.15, drop=0.15)
+shot(2.04, 4.0, "A2_med", [(0, (1.95, -4.45, 1.55)), (1.96, (1.85, -4.1, 1.55))], 35, "INF", "med", lead=0.15, drop=-0.08)
 # 3  4.00-5.90  medium close-up, near-frontal from his right, held: 'His trick?' - the phone drops, his eyes hunt for a problem
 shot(4.0, 5.9, "A3_mcu", [(0, (0.85, -3.4, 1.62)), (1.9, (0.85, -3.4, 1.62))], 45, "INF", "mcu", lag=0.12)
 sc.camera = SHOTS[0][3].cam
