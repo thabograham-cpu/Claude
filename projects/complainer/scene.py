@@ -185,6 +185,7 @@ for s in S:
 # the camera for the insert: in front of the box at the moment it's presented, shallow focus
 sc.frame_set(fa); bp = OBJ["bugbox"].matrix_world.translation
 name_, off, lens = s4["insert_on"]; rg = C.rig(f"S{s4['id']:02d}", bp + Vector(off), bp + Vector((0, 0, 0.04)), lens); s4["_rig"] = rg
+C.track(rg, OBJ["bugbox"], f0, f1, offset=(0, 0, 0.04), smooth=0.7)                   # tilt with the box as it comes out of the pocket
 # the clerk's fourteen bags for the stairs: on his back, two in each hand, under his arms, one hanging at his chest
 st = [x for x in S if x["props"].get("bags_on") == "CLK" and x["t0"] < END_S]
 if st:

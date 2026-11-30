@@ -41,16 +41,16 @@ shot(8.80, 10.45, "lobby", ("wide", "INF", "ots"),
 S[-1].update(cam_path=[(0, (2.6, 0.3, 1.6), (0.25, -0.4, 1.35), 24), (1.65, (2.45, 0.45, 1.6), (0.05, 1.2, 1.35), 24)], focus=[(0, "INF")])
 shot(10.45, 12.00, "lobby", ("med", "F1", "side"), dict(DESK, INF=(0.1, 0.85, 180, "selfie")), props={"cart": "off"},
      note="Side two-shot in depth, slow truck: the two friends working their phones - tap, re-frame, laugh")
-S[-1].update(cam_path=[(0, (2.3, 0.5, 1.5), (0.0, -0.4, 1.45), 28), (1.55, (2.21, 0.74, 1.5), (0.0, -0.4, 1.45), 28)], focus=[(0, (0.0, -0.35, 1.55))], fstop=5.6)
+S[-1].update(cam_path=[(0, (3.3, 0.9, 1.5), (0.54, -0.27, 1.45), 28), (1.55, (3.21, 1.14, 1.5), (0.54, -0.27, 1.45), 28)], focus=[(0, (0.3, -0.35, 1.55))], fstop=5.6)
 shot(12.00, 13.80, "lobby", ("insert", "cart", "low"), dict(DESK, INF=(0.1, 0.85, 180, "selfie")), props={"cart": (-2.3, 0.6), "cart_from": (-2.3, -0.3)},
      note="Reveal: luggage wheels roll to a stop, the camera cranes up and back - fourteen suitcases")
-S[-1].update(cam_path=[(0, (-1.55, -0.6, 0.25), (-2.25, 0.35, 0.15), 28), (0.55, (-1.55, -0.6, 0.25), (-2.27, 0.45, 0.16), 28),
-                       (1.6, (-1.15, -1.55, 1.55), (-2.3, 0.6, 1.15), 28), (1.8, (-1.14, -1.57, 1.55), (-2.3, 0.6, 1.15), 28)], focus=[(0, "obj:cart")], fstop=5.6)   # the tower has depth: keep it all sharp
+S[-1].update(cam_path=[(0, (-1.2, -1.4, 0.3), (-2.25, 0.25, 0.2), 28), (0.55, (-1.2, -1.4, 0.3), (-2.27, 0.45, 0.22), 28),
+                       (1.6, (-0.7, -2.3, 1.6), (-2.3, 0.6, 1.25), 28), (1.8, (-0.69, -2.32, 1.6), (-2.3, 0.6, 1.25), 28)], focus=[(0, "obj:cart")], fstop=5.6)   # the tower has depth: keep it all sharp
 shot(13.80, 14.60, "lobby", ("mcu", "CLK", "34"), dict(DESK, INF=(0.1, 0.85, 180, "selfie")), props={"cart": (-2.3, 0.6)},
      note="Reaction hold: the clerk's eyes climb the luggage tower - disbelief")
-S[-1].update(cam_path=[(0, (0.4, 1.15, 1.62), "CLK", 45), (0.8, (0.4, 1.15, 1.62), "CLK", 45)], focus=[(0, "CLK")])
+S[-1].update(cam_path=[(0, (0.9, 1.35, 1.65), "CLK", 45), (0.8, (0.9, 1.35, 1.65), "CLK", 45)], focus=[(0, "CLK")])   # clear of INF's selfie arm
 shot(14.60, 16.75, "lobby", ("med", "INF", "ots"), dict(DESK, INF=(0.1, 0.85, 180, "hand_hip_L")), props={"cart": (-2.3, 0.6)},
-     note="Medium over the clerk's shoulder, held: 'Desk boy, bags, ninth floor' - lip-synced, snaps on 'bags', points up on 'ninth floor'")
+     note="Clean medium from behind the clerk, held: 'Desk boy, bags, ninth floor' - lip-synced, snaps on 'bags', points up on 'ninth floor'")
 S[-1].update(cam_path=[(0, (0.5, 3.5, 1.72), "INF", 45), (2.15, (0.5, 3.5, 1.72), "INF", 45)], focus=[(0, "INF")])
 shot(16.75, 17.75, "lobby", ("med", "INF", "ots"), dict(DESK, INF=(0.1, 0.85, 180, "point_up_R")), props={"cart": (-2.3, 0.6)},
      note="'Elevators for VIPs': his pointing arm swings to the elevators; the camera pans with it and focus racks to the VIP sign")
@@ -59,7 +59,7 @@ S[-1].update(cam_path=[(0, (0.5, -0.85, 1.65), (0.0, 2.6, 1.6), 30), (0.25, (0.5
               focus=[(0, "INF"), (0.45, (10.59, 2.5, 3.05))])   # the pan follows his arm; focus goes where he points
 shot(17.75, 19.00, "lobby", ("mcu", "CLK", "34"), dict(DESK, INF=(0.1, 0.85, 180, "point_up_R")), props={"cart": (-2.3, 0.6)},
      note="Reaction hold, wider angle: the clerk looks to the VIP elevator, then the fourteen bags - it lands")
-S[-1].update(cam_path=[(0, (1.25, 1.25, 1.55), "CLK", 40), (1.2, (1.25, 1.25, 1.55), "CLK", 40)], focus=[(0, "CLK")])
+S[-1].update(cam_path=[(0, (1.6, 1.6, 1.5), "CLK", 40), (1.2, (1.6, 1.6, 1.5), "CLK", 40)], focus=[(0, "CLK")])   # wider angle than shot 8
 shot(19.00, 20.95, "stairs", ("wide", "CLK", "side"), {"CLK": (0, 0.4, 180, "carry_two", P((0, 0, -0.05, 180), (1.95, 0, 0.8, 180)))}, props={"bags_on": "CLK"},
      note="Low angle from the steps above, backing up the flight: the clerk hauls all fourteen bags, step by step; he stops and looks up")
 S[-1].update(cam_path=[(0, (0.42, 1.85, 1.48), (0, 0.0, 1.25), 18), (2.0, (0.42, 2.35, 1.78), (0, 0.8, 1.6), 18)], focus=[(0, "CLK")],
