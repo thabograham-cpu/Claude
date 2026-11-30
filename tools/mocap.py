@@ -445,8 +445,8 @@ class Retarget:
 
     ARM = ("clavicle", "shoulder01", "upperarm01", "upperarm02", "lowerarm01", "lowerarm02", "wrist")
     DELAY = {"clavicle": 0, "shoulder01": 0, "upperarm01": 1, "upperarm02": 1, "lowerarm01": 3, "lowerarm02": 3, "wrist": 5}
-    REACH = {"point": 0.97, "point_up": 0.95, "present": 0.74, "carry": 0.985, "wave_off": 0.62}
-    RAISE = {"point": 4, "point_up": 14, "present": 2, "carry": -7, "wave_off": 2}      # shoulder elevation (deg); carry = pulled down
+    REACH = {"point": 0.97, "point_up": 0.95, "present": 0.74, "carry": 0.985, "wave_off": 0.62, "hold": 0.98}
+    RAISE = {"point": 4, "point_up": 14, "present": 2, "carry": -7, "wave_off": 2, "hold": 3}      # shoulder elevation (deg); carry = pulled down
 
     def arm_pose(self, g, P, side, kind, T=None):
         """Globals for one arm reaching a gesture: clavicle elevation, then 2-bone IK (shoulder -> elbow ->
@@ -460,20 +460,22 @@ class Retarget:
         S, E0, W0 = head[ch[2]], head[ch[4]], head[ch[6]]; L = (E0 - S).length + (W0 - E0).length
         if kind == "carry":
             d = Vector((sg * 0.14, 0.03, -1)); pole = Vector((sg * 0.3, 1, 0))
+        elif kind == "hold":                                                 # hand AT a point (phone held up), not toward it
+            d = T - S; pole = Vector((sg * 0.6, 0.25, -1))
         elif kind == "point_up":
             d = Vector((sg * 0.22, -0.6, 0.8)); pole = Vector((sg * 0.7, 0.2, -1))
         else:
             d = (T - S); d.z = min(d.z, 0.15 * d.xy.length) if kind != "point" else d.z
             if kind in ("present", "wave_off"): d = d.normalized() + Vector((0, 0, -0.55))
             pole = Vector((sg * 0.7, 0.3, -1))
-        Tt = S + d.normalized() * L * self.REACH[kind]
+        Tt = S + d.normalized() * (min(d.length, L * self.REACH[kind]) if kind == "hold" else L * self.REACH[kind])
         E, T2 = acting.ik_elbow(tuple(S), tuple(Tt), (E0 - S).length, (W0 - E0).length, tuple(pole))
         E, T2 = Vector(E), Vector(T2)
         D1 = (E0 - S).rotation_difference(E - S); D2 = (D1 @ (W0 - E0)).rotation_difference(T2 - E)
         for n in ch[2:4]: g[n] = D1 @ g[n]
         for n in ch[4:7]: g[n] = D2 @ D1 @ g[n]
         fore = (T2 - E).normalized()
-        want = {"carry": Vector((0, 0, -1)), "point": fore, "point_up": fore,
+        want = {"carry": Vector((0, 0, -1)), "point": fore, "point_up": fore, "hold": fore,
                 "present": (fore + Vector((0, 0, 0.35))).normalized(), "wave_off": (fore + Vector((0, 0, 0.5))).normalized()}[kind]
         hd = g[ch[6]] @ self.Q0[ch[6]].inverted() @ (self.T0[ch[6]] - self.H0[ch[6]]).normalized()
         g[ch[6]] = hd.rotation_difference(want) @ g[ch[6]]
@@ -485,9 +487,11 @@ class Retarget:
     def arm_layer(self, perf, bases, gestures, fps=24):
         """gestures: [dict(side, kind, on (s, the move LANDS), off (s, release starts; None = hold), target
         (world xyz or None), dur=0.42, ant=0.12, zeta=0.6)] - each arm joint follows with its own delay
+        kind "hold": the hand goes to hand=(x, y, z) from bone at="head" (object space, body faces -Y), turned
+        toward aim=(world xyz) by up to 60 deg of yaw - a phone held up for a selfie or aimed at someone.
         (clavicle, upper arm, forearm, hand: successive breaking of joints), anticipates and overshoots."""
         import acting
-        from mathutils import Vector
+        from mathutils import Vector, Quaternion
         for i, bs in enumerate(bases):
             g = self.globals_from(bs); P = perf["P"][i]; Mi = self.obj_matrix(perf, i).inverted(); changed = False
             for ge in gestures:
@@ -495,6 +499,12 @@ class Retarget:
                 on = ge["on"] * fps - T; off = None if ge.get("off") is None else ge["off"] * fps
                 if i < on - 1 or (off is not None and i > off + dur + 8): continue
                 tgt = Mi @ Vector(ge["target"]) if ge.get("target") is not None else None
+                if ge["kind"] == "hold":
+                    hp = self.fk(g, P)[0][ge.get("at", "head")]; ho = Vector(ge["hand"])
+                    if ge.get("aim") is not None:
+                        a = Mi @ Vector(ge["aim"]) - hp; yaw = max(-1.05, min(1.05, math.atan2(a.x, -a.y)))
+                        ho = Quaternion((0, 0, 1), yaw) @ ho
+                    tgt = hp + ho
                 gp = self.arm_pose(g, P, ge["side"], ge["kind"], tgt)
                 for b in self.ARM:
                     n = f"{b}.{ge['side']}"; dl = self.DELAY[b]

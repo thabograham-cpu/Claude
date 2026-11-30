@@ -31,3 +31,13 @@ The subject's face (±0.12 m) always stays sharp. Focus changes only where the s
 **Movement variety, in order:** track back, arc, hold, hold (insert), drift with anticipating aim, truck, crane-reveal, hold, hold, pan with arm, hold, track back, hold. There is no zoom, and no push-in on a face. Every lens is fixed inside its shot.
 
 **Accepted lint note.** In shot 7 the camera is west of the INF–CLK line. This is a cutaway of the cart with neither principal in frame. The cart stands west of the desk, so this is the side it is seen from, and the geography stays consistent.
+
+## Remake A, 0.00–5.90 s (`remake.py`): motion-captured performance, relit hotel
+
+The action runs as one continuous performance. INF walks in off the street (100STYLE walks spliced on footfalls), F1 backs in ahead of him filming, and F2 films from his left. The three cameras cover that one performance. The axis runs between INF and F1 (north–south, x ≈ 0.2), and every camera stays east of it.
+
+| # | Time (s) | Purpose | Subject | Framing | Camera | Focus | Why |
+|---|---|---|---|---|---|---|---|
+| A1 | 0.00–2.04 | "This influencer stays at five-star": they come in off the street, livestreaming | INF (+F1, F2) | wide, 24 mm, just behind F1's left shoulder | Retreats 0.95 m with F1 as he backs in; the aim leads INF's walk | INF eyes, auto f-stop | F1's raised phone in the foreground shows he is filmed. Real travel gives parallax against the doorway and plants. At 1.05 s INF points at F1's phone ("you getting this?") and F1 laughs. |
+| A2 | 2.04–4.00 | "hotels for free": he slows and sweeps the lobby to his selfie camera | INF (F2 behind) | medium three-quarter from his right, 35 mm | Pans with him as he slows, with a 0.36 m drift | INF eyes, auto | Medium for the gesture. The arm sweep lands on "free". |
+| A3 | 4.00–5.90 | "His trick? He finds a problem": the phone drops, his eyes hunt the room | INF | medium close-up, near-frontal from his right, 45 mm | Static hold | INF eyes, auto | Here his eyes carry the information, so the shot goes tighter. He looks up at the chandelier, then west, then down at the floor. |
