@@ -26,6 +26,10 @@ def human(name, *, gender, age=0.42, muscle=0.5, weight=0.5, height=0.5, race=No
     s["subdiv_levels"] = SUBDIV
     body = HumanService.deserialize_from_dict(info, s)
     rig_obj = body.parent if body.parent and body.parent.type == "ARMATURE" else None
+    if clothes and ("_tucked" not in clothes[0]):  # "untucked" tops hang over the trousers too
+        for ob in (rig_obj or body).children_recursive:   # the top sits over the bottoms: inflate it after the deform so waistbands can't poke through
+            if ob.type == "MESH" and clothes[0].lower() in ob.name.lower():
+                d = ob.modifiers.new("over_layer", "DISPLACE"); d.strength = 0.008; d.mid_level = 0.0
     return body, rig_obj
 
 

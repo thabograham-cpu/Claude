@@ -123,7 +123,8 @@ def main():
         if args.save:
             if not args.blend:
                 sys.exit("--save needs --blend PATH")
-            bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(args.blend))
+            bpy.ops.file.make_paths_absolute()  # asset caches live in the repo; relative paths break copies of the blend
+            bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(args.blend), relative_remap=False)
             print("saved", os.path.abspath(args.blend))
     elif args.cmd == "shot":
         open_or_empty(args.blend)
