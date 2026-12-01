@@ -120,11 +120,11 @@ def shot(t0, t1, name, keys, lens, subject, size, aim=None, **kw):
 shot(0.0, 1.36, "A1_track", [(0, (1.55, -5.05, 1.5)), (1.36, (1.45, -3.75, 1.5))], 28, "INF", "wide", lead=0.2, drop=0.3)
 # 2  1.36-2.56  the reveal, motivated by following them in: from behind on the red carpet, the camera rises with them and the
 #    doorway opens on the lobby - chandelier, columns, the desk and the gold lettering
-shot(1.36, 2.56, "A2_reveal", [(0, (0.7, -10.2, 1.6)), (1.2, (0.55, -9.0, 2.35))], 20, "INF", "wide", aim=(0.0, -1.5, 2.1))
+shot(1.36, 2.56, "A2_reveal", [(0, (1.3, -16.6, 1.0)), (1.2, (1.0, -15.4, 1.9))], 24, "INF", "wide", aim=(0.0, -9.0, 3.5))  # out past the canopy: lettering, five stars, doors
 # 3  2.56-3.90  medium side-tracking from his right: 'for free' - the arm sweep while he strides, then he slows
 shot(2.56, 3.9, "A3_side", [(0, (2.3, -4.15, 1.5)), (1.34, (2.15, -3.2, 1.5))], 35, "INF", "med", lead=0.12, drop=0.22)
 # 4  3.90-5.90  controlled facial close-up, slight push-in: the phone comes down, the knowing smirk, the eyes go hunting
-shot(3.9, 5.9, "A4_cu", [(0, (0.95, -2.95, 1.63)), (2.0, (0.8, -3.15, 1.63))], 50, "INF", "cu", lag=0.12, drop=0.05)
+shot(3.9, 5.9, "A4_cu", [(0, (1.1, -2.75, 1.62)), (2.0, (0.98, -2.9, 1.62))], 45, "INF", "cu", lag=0.12, drop=0.09)  # 1.5 -> 1.3 m push-in
 sc.camera = SHOTS[0][3].cam
 
 # ---------------------------------------------------------------- render setup: relit hotel, only what the cameras see
