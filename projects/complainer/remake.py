@@ -46,7 +46,7 @@ if os.environ.get("PLAN"):
 inf_eyes = lambda: (0.15, -4.6, 1.62)
 DIRECT = {
     "INF": dict(spec=dict(name="INF", preset="arrogant", role="primary", pose="phone_selfie_R", intent="sell his free five-star life to the stream",
-                          look=[(0.0, "self:phone"), (0.85, "F1"), (1.55, "self:phone"), (2.95, (-2.5, -2.5, 3.2)), (3.45, "self:phone"),
+                          look=[(0.0, "self:phone"), (0.85, "F1"), (1.55, "self:phone"),
                                 (3.95, (1.6, -2.4, 1.5)), (4.75, CHANDELIER), (5.25, (-4.5, -2.0, 1.4))],   # 'His trick?': a sideways knowing look, then the hunt
                           beats=[(1.05, "accent", "scoff"), (2.95, "accent", "beat"), (4.05, "react", "mischief"), (4.25, "accent", "nod")]),
                 gestures=[dict(SELFIE_A, on=0.0, off=1.75, hold_in=True), dict(SELFIE_B, on=2.05, off=3.55, dur=0.4),
@@ -122,7 +122,7 @@ shot(0.0, 1.36, "A1_track", [(0, (1.55, -5.05, 1.5)), (1.36, (1.45, -3.75, 1.5))
 #    doorway opens on the lobby - chandelier, columns, the desk and the gold lettering
 shot(1.36, 2.56, "A2_reveal", [(0, (0.7, -10.2, 1.6)), (1.2, (0.55, -9.0, 2.35))], 20, "INF", "wide", aim=(0.0, -1.5, 2.1))
 # 3  2.56-3.90  medium side-tracking from his right: 'for free' - the arm sweep while he strides, then he slows
-shot(2.56, 3.9, "A3_side", [(0, (2.3, -4.75, 1.5)), (1.34, (2.2, -3.8, 1.5))], 35, "INF", "med", lead=0.12, drop=0.22)
+shot(2.56, 3.9, "A3_side", [(0, (2.3, -4.15, 1.5)), (1.34, (2.15, -3.2, 1.5))], 35, "INF", "med", lead=0.12, drop=0.22)
 # 4  3.90-5.90  controlled facial close-up, slight push-in: the phone comes down, the knowing smirk, the eyes go hunting
 shot(3.9, 5.9, "A4_cu", [(0, (0.95, -2.95, 1.63)), (2.0, (0.8, -3.15, 1.63))], 50, "INF", "cu", lag=0.12, drop=0.05)
 sc.camera = SHOTS[0][3].cam
@@ -141,7 +141,7 @@ sc.render.image_settings.file_format = "PNG"; sc.render.filepath = os.path.join(
 # ---------------------------------------------------------------- shot list, lint, face boxes for captions
 rows = []
 for name, f0, f1, rg, subj, size in SHOTS:
-    rows.append(dict(id=len(rows) + 1, f0=f0, f1=f1, type=name, subject=subj, purpose=name, size=size, character=True,
+    rows.append(dict(id=len(rows) + 1, f0=f0, f1=f1, type=name, subject=subj, purpose=name + (" - his expression is the beat" if size == "cu" else ""), size=size, character=True,
                      **C.describe(rg, f0, f1, subj)))
 for w in SC.camera_lint(rows): print("CAMERA LINT:", w)
 from bpy_extras.object_utils import world_to_camera_view

@@ -40,6 +40,8 @@ def tint_clothes(body, keyword, rgb, strength=0.85):
             nt = m.node_tree
             bsdf = next((n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"), None)
             if not bsdf: continue
+            for l in list(bsdf.inputs["Alpha"].links): nt.links.remove(l)       # garments are opaque: texture alpha holes showed the dark inside
+            bsdf.inputs["Alpha"].default_value = 1.0
             src = bsdf.inputs["Base Color"].links[0].from_socket if bsdf.inputs["Base Color"].links else None
             mix = nt.nodes.new("ShaderNodeMix"); mix.data_type = "RGBA"; mix.blend_type = "MULTIPLY"
             mix.inputs["Factor"].default_value = 1.0

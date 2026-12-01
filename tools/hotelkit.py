@@ -1092,7 +1092,7 @@ LOOKS = {
     # 2.2 deg sun -> 9 deg (soft edges); sky 0.1 -> an urban HDRI at 1.0 (real bounce/ambient); exposure gap inside/outside
     # halved (sun 4.2 -> 2.4, practicals up); AgX High Contrast + warm/cool grade -> Base Contrast, neutral grade.
     "machinima": dict(sun=(2.4, 38, 20), sun_angle=9.0, hdri="urban_street_04", hdri_strength=1.0, hdri_rot=150, sky=1.0,
-                      windows=230, chandelier=900, pendant=170, sconce=55, lamp=50, exposure=0.15, look="AgX - Base Contrast",
+                      windows=230, chandelier=900, pendant=170, sconce=55, lamp=50, exposure=0.45, look="AgX - Base Contrast",
                       sat=1.0, lift=(1.0, 1.0, 1.0), gain=(1.0, 1.0, 1.0), sun_color=(1.0, 0.93, 0.84), spec_floor=0.3, skin=True),
 }
 REFLECTANCE = {"HK_Marble": ((0.74, 0.7, 0.63), (0.48, 0.44, 0.4)), "HK_Plaster": ((0.7, 0.64, 0.55), None),
