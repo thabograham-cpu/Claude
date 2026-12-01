@@ -1139,6 +1139,8 @@ def lighting(look="cinematic", sc=None):
         o.data.shape = "RECTANGLE"; o.data.size, o.data.size_y = x1 - x0, 3.6; o.rotation_euler = Euler((math.radians(-90), 0, 0))
         o.data.energy = L["windows"] * (x1 - x0) / 4.6; o.data.color = (0.92, 0.95, 1.0); o.data.use_shadow = True
         o.location = ((x0 + x1) / 2, -6.85, 2.5)
+        if k == 1:   # the doorway: people walk through a full-height panel and catch blotchy leaks, so keep it a transom strip above heads
+            o.data.size_y = 0.7; o.location.z = 3.05; o.data.energy *= 0.7 / 3.6
     w = sc.world; bg = w.node_tree.nodes.get("Background"); bg.inputs["Strength"].default_value = L["sky"]
     if L.get("hdri"):                                                                   # real sky + city bounce (Poly Haven, CC0)
         import assets
