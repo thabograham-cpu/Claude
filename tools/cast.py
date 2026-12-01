@@ -30,6 +30,17 @@ def human(name, *, gender, age=0.42, muscle=0.5, weight=0.5, height=0.5, race=No
         for ob in (rig_obj or body).children_recursive:   # the top sits over the bottoms: inflate it after the deform so waistbands can't poke through
             if ob.type == "MESH" and clothes[0].lower() in ob.name.lower():
                 d = ob.modifiers.new("over_layer", "DISPLACE"); d.strength = 0.008; d.mid_level = 0.0
+                hem = min(v.co.z for v in ob.data.vertices if abs(v.co.x) < 0.12)   # torso hem (rest pose; sleeves excluded)
+        for ob in (rig_obj or body).children_recursive:   # and the bottoms shrink where the top covers them: twisting poses still pushed the waistband out
+            if ob.type == "MESH" and any(c.lower() in ob.name.lower() for c in clothes[1:]):
+                idx = [v.index for v in ob.data.vertices if v.co.z > hem + 0.02]
+                if not idx: continue
+                g = ob.vertex_groups.new(name="under_top"); g.add(idx, 1.0, "REPLACE")
+                d = ob.modifiers.new("under_layer", "DISPLACE"); d.strength = -0.012; d.mid_level = 0.0; d.vertex_group = "under_top"
+                hid = [v.index for v in ob.data.vertices if v.co.z > hem + 0.06]   # belt loops still poked out: drop what the top always hides
+                if hid:
+                    ob.vertex_groups.new(name="hidden_under_top").add(hid, 1.0, "REPLACE")
+                    m = ob.modifiers.new("hide_under_top", "MASK"); m.vertex_group = "hidden_under_top"; m.invert_vertex_group = True
     return body, rig_obj
 
 

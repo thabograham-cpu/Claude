@@ -38,5 +38,5 @@ The render now keeps ray tracing (fast GI, screen-traced reflections and AO) and
 ## Fixes found while rendering v2
 
 - **Blotchy light on characters at the door (frames 1–5):** `LGT_window1` was a full-height 150 W area light in the doorway, 0.8 m from INF. It is now a transom strip above head height (`hotelkit.lighting`).
-- **Black patches on the hoodie:** the jeans waistband poked through it. Untucked outer tops now get an 8 mm displace after the deform (`cast.human`).
+- **Black patches on the hoodie:** the jeans waistband and belt loops poked through it (confirmed by rendering with the jeans hidden). Untucked outer tops get an 8 mm displace after the deform. The bottoms are pulled in 12 mm where the top covers them, and faces more than 6 cm above the top's hem are masked out (`cast.human`).
 - **Magenta textures in copied blends:** saved paths are now absolute (`bl.py`).
