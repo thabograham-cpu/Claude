@@ -240,6 +240,18 @@ def light(name, kind, loc, energy, color=(1.0, 0.85, 0.65), size=0.2, aim=None, 
     LIGHTS.append(o); return o
 
 
+def star(mb, c, r, mat, depth=0.03):
+    """A five-point star facing -Y (hotel rating badge), built as ten boxes would not do - one extruded polygon."""
+    bm = bmesh.new(); pts = []
+    for k in range(10):
+        a = math.pi / 2 + k * math.pi / 5; rr = r if k % 2 == 0 else r * 0.42
+        pts.append(bm.verts.new((c[0] + rr * math.cos(a), c[1], c[2] + rr * math.sin(a))))
+    f = bm.faces.new(pts); ext = bmesh.ops.extrude_face_region(bm, geom=[f])
+    bmesh.ops.translate(bm, vec=(0, depth, 0), verts=[v for v in ext["geom"] if isinstance(v, bmesh.types.BMVert)])
+    me = bpy.data.meshes.new("star"); bm.to_mesh(me); bm.free(); me.materials.append(mat)
+    o = bpy.data.objects.new("SM_star", me); mb.coll.objects.link(o); return o
+
+
 # ---------------------------------------------------------------- architecture
 def _bx(mb, axis, s0, s1, c0, c1, z0, z1, mat):
     if axis == "x": mb.box((s0, min(c0, c1), z0), (s1, max(c0, c1), z1), mat)
@@ -565,6 +577,10 @@ def sign(body, loc, n, size, P, c_, plate=None, mat="brass", name=None):
 def grand_aurelia(floors=9, corridor_floors=(4, 9)):
     """Build the whole hotel + street. Returns dict(origin, rooms, routes, anchors, obj, elevators)."""
     P = palette(); H = coll("HOTEL")
+    import os, assets as AS
+    if all(os.path.exists(AS.path(n)) for n in ("concrete_pavers_02", "asphalt_02", "large_sandstone_blocks_01")):   # scanned PBR (Poly Haven, CC0)
+        P.update(paver=AS.material("concrete_pavers_02", 1.2), asphalt=AS.material("asphalt_02", 3.0),
+                 stone=AS.material("large_sandstone_blocks_01", 2.4, (1.0, 0.97, 0.92)))
     C = {k: coll(f"HOTEL_{k}", H) for k in ("exterior", "street", "lobby", "elevators", "stairs", "floors", "suite", "petstore", "lights")}
     trimL = dict(base=P["walnut"], rail=P["walnut"], panel=P["walnut"], crown=P["plaster"], picture=P["plaster"])
     trimC = dict(base=P["walnut"], rail=P["walnut"], crown=P["ceiling"])
@@ -775,6 +791,18 @@ def grand_aurelia(floors=9, corridor_floors=(4, 9)):
     for x in (-1.75, 1.75):                                                     # entrance lanterns
         m2.box((x - 0.08, -7.3, 2.4), (x + 0.08, -7.25, 2.75), P["black"]); m2.cyl((x, -7.42, 2.6), 0.07, 0.24, P["warm_light"], seg=12)
         m2.box((x - 0.09, -7.5, 2.46), (x + 0.09, -7.34, 2.48), P["black"]); m2.box((x - 0.09, -7.5, 2.72), (x + 0.09, -7.34, 2.74), P["black"])
+    for sx in (-1, 1):                                                          # glass double doors, swung open into the lobby
+        x = sx * 1.47
+        m2.box((x - 0.015, -7.02, 0.0), (x + 0.015, -6.27, 0.08), P["brass"]); m2.box((x - 0.015, -7.02, 2.62), (x + 0.015, -6.27, 2.7), P["brass"])
+        m2.box((x - 0.008, -7.0, 0.08), (x + 0.008, -6.29, 2.62), P["glass"])
+        m2.box((x - 0.015, -7.02, 0.08), (x + 0.015, -6.98, 2.62), P["brass"]); m2.box((x - 0.015, -6.31, 0.08), (x + 0.015, -6.27, 2.62), P["brass"])
+        m2.rod((x - sx * 0.05, -6.42, 0.75), (x - sx * 0.05, -6.42, 1.55), 0.016, P["brass"])              # long pull handle
+    m2.box((-1.5, -7.14, 2.7), (1.5, -7.06, 2.8), P["brass"])                                             # door header + transom
+    m2.box((-1.5, -7.12, 2.8), (1.5, -7.09, 3.4), P["glass"])
+    for x in (-0.5, 0.5): m2.box((x - 0.02, -7.14, 2.8), (x + 0.02, -7.06, 3.4), P["brass"])
+    for k in range(5): star(m2, (-0.7 + k * 0.35, -10.3, 4.42), 0.13, P["brass"])                      # five stars on the canopy
+    m2.box((1.68, -7.3, 1.25), (1.92, -7.25, 1.95), P["brass"])                                          # brass plaque on the pier
+    text("THE\nGRAND\nAURELIA\n\u2605\u2605\u2605\u2605\u2605", (1.8, -7.31, 1.6), 0.045, P["black"], ex, rot=facing_rot((0, -1)), name="TXT_plaque")
     for x in range(-10, 11, 2):                                                 # kerb bollards (gap at the carpet)
         if abs(x) > 1: m2.cyl((x, -11.7, 0.45), 0.08, 0.9, P["black"], seg=12); m2.sphere((x, -11.7, 0.92), 0.085, P["black"], scale=(1, 1, 0.5), seg=12)
     m2.done(bevel=0.004)
@@ -791,13 +819,15 @@ def grand_aurelia(floors=9, corridor_floors=(4, 9)):
     trees = []
     for x in range(-48, 49, 12):
         if abs(x) > 5:                                                               # no pole in front of the entrance
-            mb.rod((x, -11.6, 0), (x, -11.6, 4.6), 0.06, P["black"]); mb.rod((x, -11.6, 4.6), (x, -12.4, 4.8), 0.04, P["black"])
-            mb.sphere((x, -12.5, 4.72), 0.16, P["warm_light"], scale=(1.2, 1.2, 0.6))
+            AS.place("street_lamp_01", (x, -11.6, 0), 0, coll=sw)
         t = x + 6
         if abs(t) > 5 and not 19 < t < 31:                                               # keep the entrance + pet store clear
             mb.box((t - 0.6, -11.6, -0.02), (t + 0.6, -10.4, 0.01), P["soil"]); trees.append(t)
     mb.done()
     for t in trees: plant(f"tree{t}", (t, -11.0, 0), P, sw, 2.6, "fern", t)
+    AS.place("fire_hydrant", (3.9, -11.35, 0), 0, coll=sw); AS.place("metal_trash_can", (-4.3, -11.3, 0), 0, coll=sw, height=0.95)
+    for x in (-4.3, 4.3): AS.place("planter_box_01", (x, -7.55, 0), 0, coll=sw, height=0.45)
+    AS.place("fire_hydrant", (-18.0, -20.6, 0), 180, coll=sw); AS.place("metal_trash_can", (9.0, -20.5, 0), 180, coll=sw, height=0.95)
     for x in (-12, 12): light(f"LGT_street{x:+d}", "POINT", (x, -12.5, 4.5), 250, (1.0, 0.78, 0.5), 0.2, c=sw)
     import random
     rnd = random.Random(7)
@@ -818,8 +848,13 @@ def grand_aurelia(floors=9, corridor_floors=(4, 9)):
     for i, (a, b) in enumerate(xs): block(f"W{i}", a, b, Y0, 12, rnd.choice((14, 18, 22)), P[rnd.choice(("brick", "render_grey", "stone"))], -1, shop=rnd.choice(("sign_red", "green_shop", None)))
     for i, (a, b) in enumerate(((13.1, 20.0), (30.0, 46), (46, 80))):
         block(f"E{i}", a, b, Y0, 12, rnd.choice((12, 16, 20)), P[rnd.choice(("brick", "render_grey"))], -1, shop=(None if i == 0 else "sign_red"))
+    facade = os.path.exists(AS.path("modular_urban_apartments_facade"))
+    if facade:                                                                   # scanned-texture apartment facades opposite (CC0)
+        for xo in (-24.5, 27.0): AS.place("modular_urban_apartments_facade", (xo, -24.43, 0.0), 180, coll=sw)
     for i in range(10):
-        a = -80 + i * 16; block(f"S{i}", a, a + 15.6, -24.0, 12, rnd.choice((10, 14, 18, 26)), P[rnd.choice(("brick", "render_grey", "stone", "brick"))], 1,
+        a = -80 + i * 16
+        if facade and a + 15.6 > -51.5 and a < 51.5: continue
+        block(f"S{i}", a, a + 15.6, -24.0, 12, rnd.choice((10, 14, 18, 26)), P[rnd.choice(("brick", "render_grey", "stone", "brick"))], 1,
                                 shop=rnd.choice(("sign_red", "green_shop", None)))
 
     # ---- pet store (same street, x 20..30): storefront, display window, door, a lit interior with tanks
@@ -1053,6 +1088,12 @@ LOOKS = {
                      exposure=-0.15, look="AgX - Medium High Contrast", sat=1.02, lift=(1.0, 1.0, 1.015), gain=(1.08, 1.0, 0.9)),
     "cinematic": dict(sun=(4.2, 32, 20), sky=0.1, windows=280, chandelier=720, pendant=150, sconce=42, lamp=40,
                       exposure=-0.25, look="AgX - High Contrast", sat=1.0, lift=(1.0, 1.0, 1.02), gain=(1.11, 1.01, 0.88), sun_color=(1.0, 0.88, 0.72)),
+    # Do Your Job.mp4: bright soft daylight, readable shadow sides, natural colour, no visible grade. Fixes for the audit:
+    # 2.2 deg sun -> 9 deg (soft edges); sky 0.1 -> an urban HDRI at 1.0 (real bounce/ambient); exposure gap inside/outside
+    # halved (sun 4.2 -> 2.4, practicals up); AgX High Contrast + warm/cool grade -> Base Contrast, neutral grade.
+    "machinima": dict(sun=(2.4, 38, 20), sun_angle=9.0, hdri="urban_street_04", hdri_strength=1.0, hdri_rot=150, sky=1.0,
+                      windows=230, chandelier=900, pendant=170, sconce=55, lamp=50, exposure=0.15, look="AgX - Base Contrast",
+                      sat=1.0, lift=(1.0, 1.0, 1.0), gain=(1.0, 1.0, 1.0), sun_color=(1.0, 0.93, 0.84), spec_floor=0.3, skin=True),
 }
 REFLECTANCE = {"HK_Marble": ((0.74, 0.7, 0.63), (0.48, 0.44, 0.4)), "HK_Plaster": ((0.7, 0.64, 0.55), None),
                "HK_PlasterCool": ((0.64, 0.63, 0.6), None), "HK_Ceiling": ((0.72, 0.7, 0.66), None),
@@ -1090,7 +1131,7 @@ def lighting(look="cinematic", sc=None):
         d.use_shadow = any(k in n for k in ("chandelier", "pendant", "sconce", "lamp", "window", "car_"))   # shadow budget: lobby lights only
         if d.type != "SUN": d.color = (1.0, 0.74, 0.47) if any(k in n for k in ("chandelier", "pendant", "sconce", "lamp", "canopy", "street", "suite")) else d.color
     s, elev, azim = L["sun"]; sun = bpy.data.objects["SUN"]                              # key: low sun through the entrance glass
-    sun.data.energy = s; sun.data.angle = math.radians(2.2); sun.data.color = L.get("sun_color", (1.0, 0.93, 0.82)); sun.data.use_shadow = True
+    sun.data.energy = s; sun.data.angle = math.radians(L.get("sun_angle", 2.2)); sun.data.color = L.get("sun_color", (1.0, 0.93, 0.82)); sun.data.use_shadow = True
     sun.rotation_euler = Euler((math.radians(90 - elev), 0, math.radians(azim)))
     lob = _COLL.get("HOTEL_lights") or bpy.context.scene.collection                       # cool daylight spilling through the storefront
     for k, (x0, x1) in enumerate(((-6.6, -2.0), (-1.5, 1.5), (2.0, 6.6))):
@@ -1099,6 +1140,24 @@ def lighting(look="cinematic", sc=None):
         o.data.energy = L["windows"] * (x1 - x0) / 4.6; o.data.color = (0.92, 0.95, 1.0); o.data.use_shadow = True
         o.location = ((x0 + x1) / 2, -6.85, 2.5)
     w = sc.world; bg = w.node_tree.nodes.get("Background"); bg.inputs["Strength"].default_value = L["sky"]
+    if L.get("hdri"):                                                                   # real sky + city bounce (Poly Haven, CC0)
+        import assets
+        nt = w.node_tree; env = nt.nodes.get("ENV_hdri") or nt.nodes.new("ShaderNodeTexEnvironment"); env.name = "ENV_hdri"
+        env.image = bpy.data.images.load(assets.path(L["hdri"]), check_existing=True)
+        mp = nt.nodes.get("ENV_map") or nt.nodes.new("ShaderNodeMapping"); mp.name = "ENV_map"; tc = nt.nodes.new("ShaderNodeTexCoord")
+        mp.inputs["Rotation"].default_value = (0, 0, math.radians(L.get("hdri_rot", 0)))
+        nt.links.new(tc.outputs["Generated"], mp.inputs["Vector"]); nt.links.new(mp.outputs["Vector"], env.inputs["Vector"])
+        nt.links.new(env.outputs["Color"], bg.inputs["Color"]); bg.inputs["Strength"].default_value = L["hdri_strength"]
+    if L.get("spec_floor"):                                                             # polished stone + glass: less mirror
+        for m in ("HK_Marble", "HK_MarbleDark", "HK_WindowGlass", "HK_Glass"):
+            mm = bpy.data.materials.get(m)
+            if mm: mm.node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = L["spec_floor"]
+    if L.get("skin"):                                                                   # MPFB skin: no clearcoat sheen, mm-scale SSS
+        for mm in bpy.data.materials:
+            g = mm.node_tree and next((n for n in mm.node_tree.nodes if n.type == "GROUP" and n.inputs.get("SSS radius scale")), None) if mm.use_nodes else None
+            if g:
+                for k, v in (("Roughness", 0.56), ("Clearcoat", 0.0), ("SSS strength", 0.35), ("SSS radius scale", 0.012), ("Pore strength", 0.12)):
+                    g.inputs[k].default_value = v
     ee = sc.eevee                                                                       # AO / bounce / contact shadows
     for attr, val in (("use_fast_gi", True), ("fast_gi_method", "GLOBAL_ILLUMINATION"), ("fast_gi_distance", 1.2), ("fast_gi_resolution", "2"),
                       ("shadow_ray_count", 3), ("shadow_step_count", 12), ("shadow_resolution_scale", 1.0), ("use_shadows", True)):

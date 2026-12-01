@@ -488,7 +488,8 @@ class Retarget:
         """gestures: [dict(side, kind, on (s, the move LANDS), off (s, release starts; None = hold), target
         (world xyz or None), dur=0.42, ant=0.12, zeta=0.6)] - each arm joint follows with its own delay
         kind "hold": the hand goes to hand=(x, y, z) from bone at="head" (object space, body faces -Y), turned
-        toward aim=(world xyz) by up to 60 deg of yaw - a phone held up for a selfie or aimed at someone.
+        toward aim=(world xyz) by up to 60 deg of yaw - a phone held up for a selfie or aimed at someone; sway=m adds a
+        slow drift so the held hand is never locked.
         (clavicle, upper arm, forearm, hand: successive breaking of joints), anticipates and overshoots."""
         import acting
         from mathutils import Vector, Quaternion
@@ -505,6 +506,9 @@ class Retarget:
                         a = Mi @ Vector(ge["aim"]) - hp; yaw = max(-1.05, min(1.05, math.atan2(a.x, -a.y)))
                         ho = Quaternion((0, 0, 1), yaw) @ ho
                     tgt = hp + ho
+                    if ge.get("sway"):                                         # a held phone is never still: slow wrist/elbow drift
+                        t = i / fps; a_ = ge["sway"]; ph_ = 3 if ge["side"] == "R" else 0
+                        tgt = tgt + Vector((a_ * math.sin(1.9 * t + ph_), 0.5 * a_ * math.sin(1.1 * t + 2 * ph_), 0.8 * a_ * math.sin(1.4 * t + ph_ + 1)))
                 gp = self.arm_pose(g, P, ge["side"], ge["kind"], tgt)
                 for b in self.ARM:
                     n = f"{b}.{ge['side']}"; dl = self.DELAY[b]

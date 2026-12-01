@@ -83,6 +83,9 @@ EMOTION = {
     "arrogant":  dict(face={"mouthSmileLeft": 0.3, "mouthSmileRight": 0.12, "eyeSquintLeft": 0.15, "eyeSquintRight": 0.15,
                             "eyeBlinkLeft": 0.1, "eyeBlinkRight": 0.1, "browOuterUpLeft": 0.2, "noseSneerLeft": 0.12, "mouthPressLeft": 0.15},
                       gain=0.95, nod=2.0, tilt=3.0, accent={"browOuterUpLeft": 0.2, "browOuterUpRight": 0.1}),
+    "mischief":  dict(face={"browOuterUpLeft": 0.55, "browInnerUp": 0.12, "browDownRight": 0.12, "mouthSmileLeft": 0.55, "mouthSmileRight": 0.06,
+                            "mouthDimpleLeft": 0.25, "cheekSquintLeft": 0.3, "eyeSquintLeft": 0.32, "eyeSquintRight": 0.2, "mouthPressRight": 0.18},
+                      gain=0.95, nod=1.5, tilt=4.0, accent={"browOuterUpLeft": 0.15}),      # knowing one-sided smirk: he knows something we don't
     "annoyed":   dict(face={"browDownLeft": 0.4, "browDownRight": 0.4, "eyeSquintLeft": 0.2, "eyeSquintRight": 0.2,
                             "mouthPressLeft": 0.3, "mouthPressRight": 0.3, "mouthFrownLeft": 0.15, "mouthFrownRight": 0.15, "noseSneerRight": 0.1},
                       gain=0.95, nod=2.5, tilt=0.0, accent={"browDownLeft": 0.15, "browDownRight": 0.15}),

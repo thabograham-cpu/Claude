@@ -24,6 +24,8 @@ PRESETS = {
     "arrogant":    dict(face="arrogant", body={"spine02": (-3, 0, 0), "spine01": (-3, 0, 0), "neck02": (-2, 0, 0), "head": (-6, 3, 0),
                                                 "clavicle*": (0, 1.5, 4)},
                         breath=(0.2, 0.9), shift=(6.5, 1.8), energy=0.85, avert=(0.3, 20, -6), hands="relaxed", take=0.2),
+    "mischief":    dict(face="mischief", body={"neck02": (2, 0, 0), "head": (3, 6, -5), "clavicle*": (0, 1, 2)},
+                        breath=(0.2, 0.9), shift=(6.0, 1.2), energy=0.7, avert=(0.25, 12, -4), hands="relaxed", take=0.35),
     "annoyed":     dict(face="annoyed", body={"head": (3, -2, 0), "neck02": (2, 0, 0), "clavicle*": (0, -2, 0)},
                         breath=(0.3, 1.2), shift=(3.0, 1.0), energy=1.1, avert=(0.2, -14, 4), hands="relaxed", take=0.25, sigh=6.0),
     "disbelief":   dict(face="disbelief", body={"neck02": (-3, 0, 0), "neck03": (-2, 0, 0), "head": (4, 0, 0), "spine02": (-2, 0, 0),
@@ -80,6 +82,7 @@ HANDS = {
     "fist":    {"f1": (10, 30, 30), "f2": (70, 95, 60), "f3": (75, 95, 60), "f4": (78, 95, 60), "f5": (80, 95, 60)},
     "point":   {"f1": (10, 25, 25), "f2": (2, 3, 2), "f3": (75, 95, 60), "f4": (78, 95, 60), "f5": (80, 95, 60)},
     "grip":    {"f1": (10, 20, 20), "f2": (45, 55, 35), "f3": (48, 55, 35), "f4": (50, 55, 35), "f5": (52, 55, 35)},
+    "phone":   {"f1": (18, 14, 10), "f2": (30, 42, 26), "f3": (34, 46, 28), "f4": (38, 48, 28), "f5": (44, 50, 30)},   # wrapped round a 7 cm phone edge
     "cup":     {"f1": (6, 12, 12), "f2": (26, 32, 22), "f3": (28, 34, 22), "f4": (30, 36, 24), "f5": (32, 38, 26)},   # an object on the palm
 }
 FINGER_BONES = {f"f{k}": [f"finger{k}-{j}" for j in (1, 2, 3)] for k in range(1, 6)}

@@ -2,7 +2,7 @@
 He finds a problem." One continuous performance on motion capture (tools/mocap.py) in the relit Grand Aurelia
 (hotelkit.lighting), covered by three cameras like a real crew would (camera_plan.md, section "Remake A").
   $PY tools/bl.py run projects/complainer/remake.py --blend projects/complainer/remake.blend --save   (PLAN=1: blocking only)
-Render: FS/FE render_fast workers on remake.blend -> frames/f_####.png; END_S=5 TAG=_remake python3 finish.py."""
+Render: FS/FE render_range workers on remake.blend (ray tracing + every shadow on: render_fast's cuts caused the harsh look) -> frames/f_####.png; END_S=5 TAG=_remake python3 finish.py."""
 import os, math, json, runpy, bpy
 from mathutils import Vector
 
@@ -23,49 +23,49 @@ for n in ("open_case", "roach_box", "roach", "small_box", "lawbook", "bill", "bu
     if n in OBJ: OBJ[n].location = (0, -200, 0)
 
 CHANDELIER, DESK, SOFA_E = (0, -2.5, 3.6), (0.0, 2.0, 1.2), (5.5, -4.1, 0.8)
-SELFIE = dict(side="R", kind="hold", at="head", hand=(-0.17, -0.4, -0.16))            # at arm's length, just under eye level, to his right
-FILM_R, FILM_L = (-0.05, -0.34, -0.12), (0.02, -0.33, -0.17)                        # acting.POSES phone_film
+SELFIE_A = dict(side="R", kind="hold", at="head", hand=(-0.17, -0.4, -0.16), sway=0.012)   # arm's length, just under eye level
+SELFIE_B = dict(side="R", kind="hold", at="head", hand=(-0.22, -0.36, -0.08), sway=0.014)  # re-framed: higher, wider (the lobby behind him)
+LOW = dict(side="R", kind="hold", at="head", hand=(-0.1, -0.3, -0.45), sway=0.008)        # lowered to the chest, screen still in view
+FILM_R, FILM_L = (-0.05, -0.34, -0.12), (0.02, -0.33, -0.17)                              # acting.POSES phone_film
 
-# ---------------------------------------------------------------- blocking: walk in from the street, F1 backs in ahead
-# filming him, F2 at his left shoulder filming; INF slows and stops under the chandelier; friends settle around him.
-# straight, full-pace stretches of the 100STYLE takes (measured: ~0.9 m/s, <10 deg/s drift), a touch faster for his stride
-W = lambda clip, t0, t1, rate=1.35, blend=0.12: dict(clip=clip, t0=t0, t1=t1, rate=rate, turn=0.2, blend=blend)
-SEGS = {"INF": [W("Neutral_FW", 43.33, 44.77), W("Neutral_FW", 2.87, 6.83), dict(clip="Neutral_ID", t0=6.0, t1=12.0, blend=0.6)],   # spliced on left-foot strikes
-        "F1": [W("Neutral_BW", 8.7, 9.9, 1.5), W("Neutral_BW", 2.3, 6.2, 1.5), dict(clip="Neutral_ID", t0=20.0, t1=26.0, blend=0.6)],
-        "F2": [W("Neutral_FW", 4.23, 5.57), W("Neutral_FW", 43.33, 44.77), W("Neutral_FW", 8.27, 11.07), dict(clip="Neutral_ID", t0=40.0, t1=46.0, blend=0.6)]}
-STOP = {"INF": (0.15, -4.6, math.pi), "F1": (0.35, -2.7, -0.1), "F2": (-0.75, -5.1, math.pi - 0.15)}
+# ---------------------------------------------------------------- blocking (100STYLE motion capture, retargeted to the MPFB rigs)
+# Each walker has his own capture style, take and stopping time - nobody moves in sync. Straight stretches of each take,
+# spliced on left-foot strikes; turn=0.25 keeps the path straight without killing the body's own sway.
+W = lambda clip, t0, t1, rate=1.0, blend=0.12: dict(clip=clip, t0=t0, t1=t1, rate=rate, turn=0.25, blend=blend)
+SEGS = {"INF": [W("Proud_FW", 19.17, 20.43), W("Proud_FW", 2.8, 5.33), dict(clip="Proud_ID", t0=0.5, t1=7.0, blend=0.7)],    # confident, chest-out stride ~1.1 m/s
+        "F1": [W("OnPhoneRight_BW", 4.6, 8.0, 1.15), dict(clip="OnPhoneRight_ID", t0=2.0, t1=9.0, blend=0.6)],                  # backs in ahead of him, filming
+        "F2": [W("OnPhoneRight_FW", 14.07, 15.6), W("OnPhoneRight_FW", 3.33, 5.9), dict(clip="OnPhoneRight_ID", t0=8.0, t1=15.0, blend=0.7)]}
+STOP = {"INF": (0.15, -3.9, math.pi), "F1": (-0.45, -1.95, 0.05), "F2": (-1.1, -4.45, math.pi - 0.2)}
 BLOCK = {n: M.block(RIGS[n], SEGS[n], STOP[n], at_frame=N - 1) for n in SEGS}
 if os.environ.get("PLAN"):
     for i in range(0, N, 12):
         print(f"t={i / FPS:4.1f}", " ".join(f"{n}=({b[1]['obj'][min(i, len(b[1]['obj']) - 1)][0]:5.2f},{b[1]['obj'][min(i, len(b[1]['obj']) - 1)][1]:5.2f})" for n, b in BLOCK.items()))
     raise SystemExit
 
-# ---------------------------------------------------------------- performance: intentions, eye lines, hands
-inf_eyes = lambda: (0.15, -4.35, 1.62)
+# ---------------------------------------------------------------- performance: intentions, eye lines, face, hands
+inf_eyes = lambda: (0.15, -4.6, 1.62)
 DIRECT = {
     "INF": dict(spec=dict(name="INF", preset="arrogant", role="primary", pose="phone_selfie_R", intent="sell his free five-star life to the stream",
-                          look=[(0.0, "self:phone"), (0.85, "F1"), (1.6, "self:phone"), (3.0, (-2.5, -2.5, 3.2)), (3.5, "self:phone"),
-                                (4.15, CHANDELIER), (4.75, (-4.5, -2.0, 1.6)), (5.35, (2.2, -3.6, 0.1))],   # 'His trick?': eyes hunt the lobby for a problem
-                          beats=[(1.05, "accent", "scoff"), (2.9, "accent", "beat"), (4.3, "accent", "lean_in")]),
-                gestures=[dict(SELFIE, on=0.0, off=4.0, hold_in=True),
-                          dict(side="L", kind="point", on=1.05, off=1.5, target=(-0.05, -4.8, 1.45), dur=0.3),   # 'you getting this?' at F1's phone
-                          dict(side="L", kind="present", on=3.0, off=3.6, target=(-2.5, -2.5, 3.0), dur=0.45),  # 'for free' - the lobby is his
-                          dict(side="R", kind="hold", at="head", hand=(-0.08, -0.3, -0.42), on=4.35, dur=0.5)]),   # phone drops to chest
+                          look=[(0.0, "self:phone"), (0.85, "F1"), (1.55, "self:phone"), (2.95, (-2.5, -2.5, 3.2)), (3.45, "self:phone"),
+                                (3.95, (1.6, -2.4, 1.5)), (4.75, CHANDELIER), (5.25, (-4.5, -2.0, 1.4))],   # 'His trick?': a sideways knowing look, then the hunt
+                          beats=[(1.05, "accent", "scoff"), (2.95, "accent", "beat"), (4.05, "react", "mischief"), (4.25, "accent", "nod")]),
+                gestures=[dict(SELFIE_A, on=0.0, off=1.75, hold_in=True), dict(SELFIE_B, on=2.05, off=3.55, dur=0.4),
+                          dict(side="L", kind="point", on=1.05, off=1.45, target=(-0.4, -5.6, 1.45), dur=0.3),   # 'you getting this?' at F1's phone
+                          dict(side="L", kind="present", on=3.0, off=3.6, target=(-2.5, -2.0, 3.0), dur=0.45),  # 'for free' - the lobby is his
+                          dict(LOW, on=4.0, dur=0.55)]),                                                         # phone comes down for 'His trick?'
     "F1": dict(spec=dict(A.filmer("F1", "INF", END_S, seed=1, react=[(1.3, "laugh")]), preset="neutral", pose="phone_film"),
-               gestures=[dict(side="R", kind="hold", hand=FILM_R, aim=inf_eyes(), on=0.0, hold_in=True),
-                         dict(side="L", kind="hold", hand=FILM_L, aim=inf_eyes(), on=0.0, hold_in=True)]),
+               gestures=[dict(side="R", kind="hold", hand=FILM_R, aim=inf_eyes(), on=0.0, hold_in=True, sway=0.015),
+                         dict(side="L", kind="hold", hand=FILM_L, aim=inf_eyes(), on=0.0, hold_in=True, sway=0.012)]),
     "F2": dict(spec=dict(A.filmer("F2", "INF", END_S, seed=2, react=[(3.2, "nod")]), preset="neutral", pose="phone_film"),
-               gestures=[dict(side="R", kind="hold", hand=FILM_R, aim=inf_eyes(), on=0.0, hold_in=True),
-                         dict(side="L", kind="hold", hand=FILM_L, aim=inf_eyes(), on=0.0, hold_in=True)]),
+               gestures=[dict(side="R", kind="hold", hand=(-0.12, -0.36, -0.1), aim=inf_eyes(), on=0.0, hold_in=True, sway=0.018)]),  # one-handed
 }
 for n, d in DIRECT.items(): d["spec"]["name"] = n
 res = {}
 for n, (R_, perf, slide) in BLOCK.items():
     bases, pl = M.perform(RIGS[n], R_, perf, rigs=RIGS, **DIRECT[n]); res[n] = (R_, perf, bases)
     print(f"ACT {n}: planted-foot slide {slide[0] * 100:.1f} -> {slide[1] * 100:.1f} cm")
-M.key_hand(RIGS["INF"], "R", "grip", [(0, END_S)]); M.key_hand(RIGS["INF"], "L", "point", [(1.0, 1.55)]); M.key_hand(RIGS["INF"], "L", "open", [(2.9, 3.7)])
-for n in ("F1", "F2"):
-    for s in "LR": M.key_hand(RIGS[n], s, "grip", [(0, END_S)])
+M.key_hand(RIGS["INF"], "R", "phone", [(0, END_S)]); M.key_hand(RIGS["INF"], "L", "point", [(1.0, 1.5)]); M.key_hand(RIGS["INF"], "L", "open", [(2.9, 3.7)])
+M.key_hand(RIGS["F1"], "R", "phone", [(0, END_S)]); M.key_hand(RIGS["F1"], "L", "phone", [(0, END_S)]); M.key_hand(RIGS["F2"], "R", "phone", [(0, END_S)])
 
 
 # ---------------------------------------------------------------- phones ride the right hand, screen to the holder's eyes
@@ -76,7 +76,7 @@ import mathutils as M_
 for n in ("INF", "F1", "F2"):
     sc.frame_set(30); r = RIGS[n]; pb = r.pose.bones["wrist.R"]
     hand = r.matrix_world @ pb.tail; fwd = (r.matrix_world.to_3x3() @ (pb.tail - pb.head)).normalized()
-    pos = hand + fwd * 0.05; eye = r.matrix_world @ A._eyes_point(r); n_ = (eye - pos).normalized()
+    pos = hand + fwd * 0.035; eye = r.matrix_world @ A._eyes_point(r); n_ = (eye - pos).normalized()
     up = (Vector((0, 0, 1)) - n_ * n_.z).normalized()
     ph = HK.phone(n, sc.collection, sb["HOTEL"]["palette"])
     attach(ph, r, "wrist.R", M_.Matrix.Translation(pos) @ M_.Matrix(((-n_).cross(up), -n_, up)).transposed().to_4x4())
@@ -103,33 +103,38 @@ def focus_on(rg, n, f0, f1, size):
 
 
 SHOTS = []
-def shot(t0, t1, name, keys, lens, subject, size, **kw):
+def shot(t0, t1, name, keys, lens, subject, size, aim=None, **kw):
     f0, f1 = round(t0 * FPS) + 1, min(round(t1 * FPS), N)
     (_, p0), (_, p1) = keys[0], keys[-1]
     rg = C.rig(name, HK.keep_inside(p0, eyes(subject, f0)), eyes(subject, f0), lens)
     for t, p in keys:
         rg.cam.location = HK.keep_inside(p, eyes(subject, f0)); rg.cam.keyframe_insert("location", frame=f0 + round(t * FPS))
-    follow(rg, subject, f0, f1, **kw); focus_on(rg, subject, f0, f1, size)
+    if aim:                                                                              # a reveal frames the place, not the face
+        for f in (f0, f1): rg.target.location = aim; rg.target.keyframe_insert("location", frame=f)
+    else: follow(rg, subject, f0, f1, **kw)
+    focus_on(rg, subject, f0, f1, size)
     m = sc.timeline_markers.new(name, frame=f0); m.camera = rg.cam; SHOTS.append((name, f0, f1, rg, subject, size))
 
-# 1  0.00-2.04  wide from inside the lobby, just behind F1 as he backs in filming (his phone up in the foreground): INF and
-#    F2 come in off the street through the bright doorway; the camera retreats with F1 (east of the INF-F1 line)
-shot(0.0, 2.04, "A1_entrance", [(0, (0.8, -2.55, 1.55)), (2.04, (0.85, -1.6, 1.55))], 24, "INF", "wide", lead=0.25, drop=0.3)
-# 2  2.04-4.00  medium three-quarter from his right, panning with him as he slows: 'five-star hotels for free' - the sweep of
-#    the lobby to his selfie camera; F2 filming behind him
-shot(2.04, 4.0, "A2_med", [(0, (1.95, -4.45, 1.55)), (1.96, (1.85, -4.1, 1.55))], 35, "INF", "med", lead=0.15, drop=0.22)
-# 3  4.00-5.90  medium close-up, near-frontal from his right, held: 'His trick?' - the phone drops, his eyes hunt for a problem
-shot(4.0, 5.9, "A3_mcu", [(0, (0.85, -3.4, 1.62)), (1.9, (0.85, -3.4, 1.62))], 45, "INF", "mcu", lag=0.12)
+# cuts on the narration (words.json): 'This influencer stays at' | 'five-star hotels' | 'for free.' | 'His trick? He finds a problem.'
+# 1  0.00-1.36  medium-wide three-quarter tracking from inside the lobby: he comes in off the street, unmistakably the subject
+shot(0.0, 1.36, "A1_track", [(0, (1.55, -5.05, 1.5)), (1.36, (1.45, -3.75, 1.5))], 28, "INF", "wide", lead=0.2, drop=0.3)
+# 2  1.36-2.56  the reveal, motivated by following them in: from behind on the red carpet, the camera rises with them and the
+#    doorway opens on the lobby - chandelier, columns, the desk and the gold lettering
+shot(1.36, 2.56, "A2_reveal", [(0, (0.7, -10.2, 1.6)), (1.2, (0.55, -9.0, 2.35))], 20, "INF", "wide", aim=(0.0, -1.5, 2.1))
+# 3  2.56-3.90  medium side-tracking from his right: 'for free' - the arm sweep while he strides, then he slows
+shot(2.56, 3.9, "A3_side", [(0, (2.3, -4.75, 1.5)), (1.34, (2.2, -3.8, 1.5))], 35, "INF", "med", lead=0.12, drop=0.22)
+# 4  3.90-5.90  controlled facial close-up, slight push-in: the phone comes down, the knowing smirk, the eyes go hunting
+shot(3.9, 5.9, "A4_cu", [(0, (0.95, -2.95, 1.63)), (2.0, (0.8, -3.15, 1.63))], 50, "INF", "cu", lag=0.12, drop=0.05)
 sc.camera = SHOTS[0][3].cam
 
 # ---------------------------------------------------------------- render setup: relit hotel, only what the cameras see
-HK.eevee_quality(sc, int(os.environ.get("SAMPLES", 6)), raytrace=False); HK.lighting(os.environ.get("LOOK", "cinematic"), sc)
+HK.eevee_quality(sc, int(os.environ.get("SAMPLES", 6)), raytrace=True); HK.lighting(os.environ.get("LOOK", "machinima"), sc)
 for c in ("HOTEL_floors", "HOTEL_suite", "HOTEL_petstore", "HOTEL_stairs", "HOTEL_elevators"):
     bpy.data.collections[c].hide_render = True
 for o in sc.objects:
     p = o.matrix_world.translation
     if o.type == "LIGHT" and o.data.type != "SUN" and (p.z > 5.5 or abs(p.x) > 9 or p.y > 6 or p.y < -14): o.hide_render = True
-sc.eevee.shadow_resolution_scale = 0.5
+sc.eevee.shadow_resolution_scale = 0.5; sc.render.film_transparent = False
 sc.render.resolution_x, sc.render.resolution_y = (int(v) for v in os.environ.get("RES", "432x768").split("x"))
 sc.render.image_settings.file_format = "PNG"; sc.render.filepath = os.path.join(HERE, "frames", "f_")
 
