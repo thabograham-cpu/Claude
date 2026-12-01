@@ -29,8 +29,14 @@ The settings measured in the render of `Complainer_5s_remake.mp4`:
 - a 9° sun at 2.4;
 - the Poly Haven `urban_street_04` HDRI as the world at 1.0, for real sky and city bounce;
 - practical lights raised (chandelier 900, pendants 170, sconces 55);
-- AgX "Base Contrast" at exposure +0.15 with a neutral grade;
+- AgX "Base Contrast" at exposure +0.45 with a neutral grade;
 - skin roughness 0.56, clearcoat 0, SSS strength 0.35 at 12 mm, pore strength 0.12;
 - stone and glass specular at 0.3.
 
 The render now keeps ray tracing (fast GI, screen-traced reflections and AO) and every shadow on.
+
+## Fixes found while rendering v2
+
+- **Blotchy light on characters at the door (frames 1–5):** `LGT_window1` was a full-height 150 W area light in the doorway, 0.8 m from INF. It is now a transom strip above head height (`hotelkit.lighting`).
+- **Black patches on the hoodie:** the jeans waistband poked through it. Untucked outer tops now get an 8 mm displace after the deform (`cast.human`).
+- **Magenta textures in copied blends:** saved paths are now absolute (`bl.py`).
