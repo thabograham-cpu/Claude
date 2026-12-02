@@ -36,7 +36,7 @@ def setup_A():
         o = bpy.data.objects[n]
         if o.parent != e: o.parent = e; o.matrix_parent_inverse = e.matrix_world.inverted()
     e.location = (0.35, -11.2, 0); e.rotation_euler = (0, 0, math.pi)         # out on the carpet, facing the street: hotel behind
-    return cam("CAM_still_A", (0.9, -15.2, 1.15), (0.2, -10.4, 2.55), 24, (0.35, -11.2, 1.5))
+    return cam("CAM_still_A", (0.8, -14.7, 1.15), (0.25, -10.5, 2.35), 24, (0.35, -11.2, 1.5))
 
 
 def setup_B():
@@ -44,7 +44,7 @@ def setup_B():
 
 
 def setup_C():
-    sc.frame_set(110); a4 = bpy.data.objects["CAM_A4_cu"]; m = a4.matrix_world.copy()
+    sc.frame_set(118); a4 = bpy.data.objects["CAM_A4_cu"]; m = a4.matrix_world.copy()
     back = m.to_3x3() @ Vector((0, 0, 1)); loc = m.translation + back * 0.65
     head = bpy.data.objects["INF"].matrix_world @ bpy.data.objects["INF"].pose.bones["head"].head
     return cam("CAM_still_C", loc, head - Vector((0, 0, 0.12)), 40, head)

@@ -11,3 +11,4 @@ beds.json
 lighting/
 env/
 style/*_preview.png
+style/ref_*.png
