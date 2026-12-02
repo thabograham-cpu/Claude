@@ -107,44 +107,44 @@ def material(name, color, rough=0.6, metal=0.0, kind="plain", color2=None, scale
 def palette():
     M = material
     return dict(
-        marble=M("HK_Marble", (0.74, 0.7, 0.63), 0.44, kind="marble", color2=(0.48, 0.44, 0.4), scale=0.7, tile=(0.8, 0.004, (0.38, 0.34, 0.3)), bump=0.06, grime=0.18),
+        marble=M("HK_Marble", (0.945, 0.933, 0.91), 0.42, kind="marble", color2=(0.78, 0.76, 0.73), scale=0.7, tile=(0.8, 0.002, (0.8, 0.78, 0.75)), bump=0.03),
         marble_dark=M("HK_MarbleDark", (0.13, 0.11, 0.1), 0.28, kind="marble", color2=(0.3, 0.27, 0.24), scale=0.9, bump=0.05),
-        plaster=M("HK_Plaster", (0.7, 0.64, 0.55), 0.85, kind="plaster", var=0.04, bump=0.08, grime=0.22),
+        plaster=M("HK_Plaster", (0.91, 0.875, 0.816), 0.85, kind="plaster", var=0.02, bump=0.04),
         plaster_cool=M("HK_PlasterCool", (0.74, 0.73, 0.69), 0.88, kind="plaster", var=0.03, bump=0.08),
         ceiling=M("HK_Ceiling", (0.88, 0.86, 0.82), 0.9, var=0.02, bump=0.03),
-        accent=M("HK_Burgundy", (0.36, 0.07, 0.1), 0.8, kind="wallpaper", color2=(0.3, 0.05, 0.08), bump=0.1),
-        walnut=M("HK_Walnut", (0.3, 0.17, 0.09), 0.5, kind="wood", color2=(0.23, 0.12, 0.06), scale=1.5, bump=0.06),
+        accent=M("HK_Burgundy", (0.376, 0.271, 0.208), 0.5, kind="wood", color2=(0.31, 0.21, 0.16), scale=1.5, bump=0.04),
+        walnut=M("HK_Walnut", (0.376, 0.271, 0.208), 0.5, kind="wood", color2=(0.31, 0.21, 0.16), scale=1.5, bump=0.04),
         oak=M("HK_Oak", (0.55, 0.38, 0.22), 0.55, kind="wood", color2=(0.38, 0.24, 0.13), scale=1.5, bump=0.06),
-        brass=M("HK_Brass", (0.8, 0.62, 0.3), 0.36, metal=1.0, var=0.05, bump=0.03),
+        brass=M("HK_Brass", (0.729, 0.596, 0.345), 0.32, metal=1.0, var=0.03, bump=0.01),
         steel=M("HK_Steel", (0.66, 0.66, 0.68), 0.38, metal=1.0, var=0.04, bump=0.03),
         black=M("HK_BlackPaint", (0.04, 0.04, 0.045), 0.55, var=0.02),
-        carpet=M("HK_Carpet", (0.34, 0.07, 0.09), 0.95, kind="carpet", color2=(0.26, 0.05, 0.07), scale=3.0, tile=(0.45, 0.005, (0.38, 0.22, 0.12), 0.5), bump=0.25, grime=0.15),
+        carpet=M("HK_Carpet", (0.34, 0.07, 0.09), 0.95, kind="carpet", color2=(0.26, 0.05, 0.07), scale=3.0, tile=(0.45, 0.005, (0.38, 0.22, 0.12), 0.5), bump=0.25),
         rug=M("HK_Rug", (0.12, 0.2, 0.26), 0.95, kind="carpet", color2=(0.08, 0.13, 0.17), scale=2.0, tile=(0.6, 0.006, (0.3, 0.26, 0.18)), bump=0.25),
         rug_warm=M("HK_RugWarm", (0.62, 0.52, 0.4), 0.95, kind="carpet", color2=(0.5, 0.4, 0.3), scale=2.5, bump=0.3),
-        wallpaper=M("HK_Wallpaper", (0.66, 0.58, 0.45), 0.8, kind="wallpaper", color2=(0.6, 0.52, 0.4), bump=0.05, grime=0.2),
-        velvet=M("HK_Velvet", (0.05, 0.24, 0.26), 0.92, kind="fabric", var=0.1, bump=0.25),
+        wallpaper=M("HK_Wallpaper", (0.88, 0.85, 0.79), 0.8, kind="wallpaper", color2=(0.84, 0.8, 0.73), bump=0.03),
+        velvet=M("HK_Velvet", (0.161, 0.306, 0.459), 0.9, kind="fabric", var=0.05, bump=0.15),
         mustard=M("HK_Mustard", (0.55, 0.37, 0.1), 0.9, kind="fabric", var=0.1, bump=0.25),
         leather=M("HK_Leather", (0.24, 0.11, 0.05), 0.6, var=0.12, bump=0.15),
-        leaf=M("HK_Leaf", (0.12, 0.28, 0.07), 0.65, color2=(0.05, 0.14, 0.04), var=0.2, bump=0.1),
+        leaf=M("HK_Leaf", (0.282, 0.478, 0.259), 0.6, color2=(0.2, 0.36, 0.18), var=0.15, bump=0.1),
         pot=M("HK_Pot", (0.1, 0.09, 0.085), 0.5, var=0.05),
         soil=M("HK_Soil", (0.09, 0.06, 0.04), 0.95),
-        concrete=M("HK_Concrete", (0.5, 0.49, 0.47), 0.9, kind="plaster", var=0.1, bump=0.2, grime=0.25),
-        stairpaint=M("HK_StairPaint", (0.68, 0.67, 0.62), 0.85, var=0.04, grime=0.3),
-        stone=M("HK_Limestone", (0.64, 0.58, 0.49), 0.85, kind="plaster", color2=(0.55, 0.49, 0.41), scale=0.5, tile=(0.9, 0.008, (0.42, 0.38, 0.33)), bump=0.12),
+        concrete=M("HK_Concrete", (0.62, 0.61, 0.59), 0.9, kind="plaster", var=0.05, bump=0.1),
+        stairpaint=M("HK_StairPaint", (0.8, 0.79, 0.75), 0.85, var=0.03),
+        stone=M("HK_Limestone", (0.89, 0.86, 0.8), 0.7, kind="plaster", color2=(0.85, 0.82, 0.76), scale=0.5, tile=(1.2, 0.003, (0.7, 0.67, 0.62)), var=0.02, bump=0.02),
         brick=M("HK_Brick", (0.45, 0.2, 0.14), 0.9, color2=(0.32, 0.14, 0.1), var=0.15, tile=(0.2, 0.01, (0.6, 0.57, 0.52), 0.5), bump=0.2),
         render_grey=M("HK_RenderGrey", (0.52, 0.52, 0.5), 0.9, kind="plaster", var=0.05),
         glass=M("HK_Glass", (0.6, 0.7, 0.72), 0.05, alpha=0.18, var=0.0, bump=0.0),
-        winglass=M("HK_WindowGlass", (0.06, 0.08, 0.1), 0.08, metal=0.3, var=0.02, bump=0.0),
+        winglass=M("HK_WindowGlass", (0.3, 0.38, 0.44), 0.12, var=0.02, bump=0.0),
         winlit=M("HK_WindowLit", (0.95, 0.78, 0.5), 0.3, emit=1.2, var=0.0, bump=0.0),
-        paver=M("HK_Paver", (0.52, 0.51, 0.48), 0.9, kind="paver", tile=(0.4, 0.01, (0.33, 0.32, 0.3), 0.5), bump=0.15, grime=0.2),
+        paver=M("HK_Paver", (0.72, 0.71, 0.68), 0.85, kind="paver", tile=(0.6, 0.004, (0.55, 0.54, 0.52), 0.5), bump=0.06),
         asphalt=M("HK_Asphalt", (0.13, 0.13, 0.135), 0.95, var=0.1, bump=0.3),
         paint_white=M("HK_RoadWhite", (0.8, 0.8, 0.76), 0.8, var=0.05),
-        redcarpet=M("HK_RedCarpet", (0.45, 0.04, 0.05), 0.95, kind="carpet", bump=0.2),
+        redcarpet=M("HK_RedCarpet", (0.647, 0.169, 0.208), 0.95, kind="carpet", bump=0.15),
         warm_light=M("HK_WarmLight", (1.0, 0.82, 0.55), 0.4, emit=6.0, var=0.0, bump=0.0),
         cool_light=M("HK_CoolLight", (0.9, 0.95, 1.0), 0.4, emit=4.0, var=0.0, bump=0.0),
         exit_green=M("HK_ExitGreen", (0.1, 0.8, 0.3), 0.4, emit=3.0, var=0.0, bump=0.0),
         sign_red=M("HK_SignRed", (0.75, 0.08, 0.06), 0.5, var=0.02),
-        canvas=M("HK_Canvas", (0.55, 0.4, 0.28), 0.8, kind="marble", color2=(0.16, 0.22, 0.3), scale=0.6, var=0.2, bump=0.1),
+        canvas=M("HK_Canvas", (0.9, 0.87, 0.8), 0.8, kind="marble", color2=(0.161, 0.306, 0.459), scale=0.6, var=0.2, bump=0.05),
         mirror=M("HK_Mirror", (0.85, 0.87, 0.88), 0.05, metal=1.0, var=0.0, bump=0.0),
         night_city=M("HK_NightCity", (0.03, 0.04, 0.09), 0.9, var=0.05, bump=0.0, emit=0.3),
         green_shop=M("HK_ShopGreen", (0.12, 0.38, 0.16), 0.7, var=0.05),
@@ -155,7 +155,7 @@ def palette():
         paper=M("HK_Paper", (0.88, 0.87, 0.83), 0.9, var=0.02, bump=0.05),
         rubber=M("HK_Rubber", (0.04, 0.04, 0.04), 0.85, var=0.02),
         office_fabric=M("HK_OfficeFabric", (0.12, 0.12, 0.14), 0.95, kind="fabric", var=0.06, bump=0.25),
-        flag=M("HK_Flag", (0.42, 0.06, 0.1), 0.85, kind="fabric", var=0.05, bump=0.1),
+        flag=M("HK_Flag", (0.647, 0.169, 0.208), 0.85, kind="fabric", var=0.05, bump=0.1),
         red_paint=M("HK_RedPaint", (0.6, 0.06, 0.05), 0.4, var=0.03),
         green_led=M("HK_GreenLED", (0.2, 1.0, 0.4), 0.3, emit=4.0, var=0.0, bump=0.0),
     )
@@ -579,8 +579,7 @@ def grand_aurelia(floors=9, corridor_floors=(4, 9)):
     P = palette(); H = coll("HOTEL")
     import os, assets as AS
     if all(os.path.exists(AS.path(n)) for n in ("concrete_pavers_02", "asphalt_02", "large_sandstone_blocks_01")):   # scanned PBR (Poly Haven, CC0)
-        P.update(paver=AS.material("concrete_pavers_02", 1.2), asphalt=AS.material("asphalt_02", 3.0),
-                 stone=AS.material("large_sandstone_blocks_01", 2.4, (1.0, 0.97, 0.92)))
+        P.update(asphalt=AS.material("asphalt_02", 3.0))   # weathered sandstone + stained pavers dropped: a five-star facade is clean
     C = {k: coll(f"HOTEL_{k}", H) for k in ("exterior", "street", "lobby", "elevators", "stairs", "floors", "suite", "petstore", "lights")}
     trimL = dict(base=P["walnut"], rail=P["walnut"], panel=P["walnut"], crown=P["plaster"], picture=P["plaster"])
     trimC = dict(base=P["walnut"], rail=P["walnut"], crown=P["ceiling"])
@@ -777,12 +776,12 @@ def grand_aurelia(floors=9, corridor_floors=(4, 9)):
     mb.box((X0, Y0, top - 0.7), (X1, Y1, top - 0.6), P["concrete"])
     mb.done()
     mb = MB("EXT_canopy", ex)                                                       # entrance canopy with lettering
-    mb.box((-3.2, -10.2, 3.9), (3.2, -7.25, 4.15), P["black"]); mb.box((-3.25, -10.25, 3.85), (3.25, -10.2, 4.2), P["brass"])
+    mb.box((-3.2, -10.2, 3.9), (3.2, -7.25, 4.15), P["ceiling"]); mb.box((-3.25, -10.25, 3.85), (3.25, -10.2, 4.2), P["brass"]); mb.box((-3.25, -10.25, 4.15), (3.25, -7.25, 4.2), P["brass"])
     for x in (-3.0, 3.0): mb.rod((x, -10.0, 0.0), (x, -10.0, 3.9), 0.05, P["brass"])
     for x in (-2.0, 0.0, 2.0): mb.cyl((x, -8.8, 3.885), 0.1, 0.02, P["warm_light"], seg=12)
     mb.box((-1.0, -12.0, 0.0), (1.0, -7.25, 0.012), P["redcarpet"])
     mb.done()
-    text("THE GRAND AURELIA", (0, -10.27, 4.02), 0.26, P["brass"], ex, rot=facing_rot((0, -1)), name="TXT_GrandAurelia_canopy")
+    text("THE GRAND AURELIA", (0, -7.35, 6.5), 0.55, P["brass"], ex, rot=facing_rot((0, -1)), name="TXT_GrandAurelia_facade")
     for x in (-2.4, 2.4): light(f"LGT_canopy{x:+.0f}", "SPOT", (x, -8.8, 3.8), 300, (1.0, 0.82, 0.58), 0.1, aim=(x, -8.8, 0), c=ex)
     for x in (-2.3, 2.3): plant(f"topiary{x:+.0f}", (x, -7.8, 0), P, ex, 1.0, "topiary")
     m2 = MB("EXT_details", ex)
@@ -800,7 +799,10 @@ def grand_aurelia(floors=9, corridor_floors=(4, 9)):
     m2.box((-1.5, -7.14, 2.7), (1.5, -7.06, 2.8), P["brass"])                                             # door header + transom
     m2.box((-1.5, -7.12, 2.8), (1.5, -7.09, 3.4), P["glass"])
     for x in (-0.5, 0.5): m2.box((x - 0.02, -7.14, 2.8), (x + 0.02, -7.06, 3.4), P["brass"])
-    for k in range(5): star(m2, (-0.7 + k * 0.35, -10.3, 4.42), 0.13, P["brass"])                      # five stars on the canopy
+    for k in range(5): star(m2, (-1.0 + k * 0.5, -7.3, 7.45), 0.18, P["brass"])                         # and on the facade sign band
+    m2.box((-4.6, -7.33, 6.2), (4.6, -7.25, 7.1), P["marble_dark"])                                     # sign band: dark stone panel
+    for sx in (-1, 1):                                                                                   # clipped box hedges in stone planters
+        a, b = sorted((sx * 3.6, sx * 10.8)); m2.box((a, -8.3, 0), (b, -7.4, 0.45), P["stone"]); m2.box((a + 0.05, -8.25, 0.45), (b - 0.05, -7.45, 1.0), P["leaf"])
     m2.box((1.68, -7.3, 1.25), (1.92, -7.25, 1.95), P["brass"])                                          # brass plaque on the pier
     text("THE\nGRAND\nAURELIA\n\u2605\u2605\u2605\u2605\u2605", (1.8, -7.31, 1.6), 0.045, P["black"], ex, rot=facing_rot((0, -1)), name="TXT_plaque")
     for x in range(-10, 11, 2):                                                 # kerb bollards (gap at the carpet)
@@ -826,7 +828,6 @@ def grand_aurelia(floors=9, corridor_floors=(4, 9)):
     mb.done()
     for t in trees: plant(f"tree{t}", (t, -11.0, 0), P, sw, 2.6, "fern", t)
     AS.place("fire_hydrant", (3.9, -11.35, 0), 0, coll=sw); AS.place("metal_trash_can", (-4.3, -11.3, 0), 0, coll=sw, height=0.95)
-    for x in (-4.3, 4.3): AS.place("planter_box_01", (x, -7.55, 0), 0, coll=sw, height=0.45)
     AS.place("fire_hydrant", (-18.0, -20.6, 0), 180, coll=sw); AS.place("metal_trash_can", (9.0, -20.5, 0), 180, coll=sw, height=0.95)
     for x in (-12, 12): light(f"LGT_street{x:+d}", "POINT", (x, -12.5, 4.5), 250, (1.0, 0.78, 0.5), 0.2, c=sw)
     import random
@@ -1095,9 +1096,18 @@ LOOKS = {
                       windows=230, chandelier=900, pendant=170, sconce=55, lamp=50, exposure=0.45, look="AgX - Base Contrast",
                       sat=1.0, lift=(1.0, 1.0, 1.0), gain=(1.0, 1.0, 1.0), sun_color=(1.0, 0.93, 0.84), spec_floor=0.3, skin=True),
 }
-REFLECTANCE = {"HK_Marble": ((0.74, 0.7, 0.63), (0.48, 0.44, 0.4)), "HK_Plaster": ((0.7, 0.64, 0.55), None),
-               "HK_PlasterCool": ((0.64, 0.63, 0.6), None), "HK_Ceiling": ((0.72, 0.7, 0.66), None),
-               "HK_StairPaint": ((0.66, 0.65, 0.61), None), "HK_Limestone": ((0.6, 0.54, 0.45), None)}
+# Shift Hits the Fan house style (benchmark: Do Your Job.mp4): clean bright daylight, true material colours.
+# Khronos PBR Neutral keeps base colours as authored (AgX desaturated and darkened the pink hoodie and red carpet);
+# a clean physical sky (the urban HDRI cast brown-grey, R/B 1.15); exposure 0 - brightness comes from the light levels.
+_SHTF = dict(sun=(2.4, 42, 20), sun_angle=6.0, sky=0.12, sky_disc=False, sky_dust=4.0, window_color=(1.0, 0.98, 0.95), windows=260, chandelier=1000, pendant=180, sconce=60, lamp=50,
+             exposure=0.0, view="Khronos PBR Neutral", look=None, sat=1.0, lift=(1.0, 1.0, 1.0), gain=(1.0, 1.0, 1.0),
+             sun_color=(1.0, 0.97, 0.93), spec_floor=0.3, skin=True, practical_color=(1.0, 0.86, 0.7))
+LOOKS.update(shtf_neutral=_SHTF,
+             shtf_warm=dict(_SHTF, sun=(2.4, 34, 20), sun_color=(1.0, 0.88, 0.74), practical_color=(1.0, 0.78, 0.55), gain=(1.03, 1.0, 0.96)),
+             shtf_game=dict(_SHTF, sun=(2.7, 42, 20), sun_angle=4.0, sat=1.15, lift=(0.99, 0.99, 1.0), gain=(1.02, 1.01, 1.0)))
+REFLECTANCE = {"HK_Marble": ((0.945, 0.933, 0.91), (0.78, 0.76, 0.73)), "HK_Plaster": ((0.91, 0.875, 0.816), None),   # the SHTF palette
+               "HK_PlasterCool": ((0.86, 0.85, 0.82), None), "HK_Ceiling": ((0.92, 0.91, 0.88), None),
+               "HK_StairPaint": ((0.8, 0.79, 0.75), None), "HK_Limestone": ((0.89, 0.86, 0.8), None)}
 
 
 def lighting(look="cinematic", sc=None):
@@ -1129,7 +1139,7 @@ def lighting(look="cinematic", sc=None):
         elif "sconce" in n: d.energy = L["sconce"]
         elif "lamp" in n: d.energy = L["lamp"]
         d.use_shadow = any(k in n for k in ("chandelier", "pendant", "sconce", "lamp", "window", "car_"))   # shadow budget: lobby lights only
-        if d.type != "SUN": d.color = (1.0, 0.74, 0.47) if any(k in n for k in ("chandelier", "pendant", "sconce", "lamp", "canopy", "street", "suite")) else d.color
+        if d.type != "SUN": d.color = L.get("practical_color", (1.0, 0.74, 0.47)) if any(k in n for k in ("chandelier", "pendant", "sconce", "lamp", "canopy", "street", "suite")) else d.color
     s, elev, azim = L["sun"]; sun = bpy.data.objects["SUN"]                              # key: low sun through the entrance glass
     sun.data.energy = s; sun.data.angle = math.radians(L.get("sun_angle", 2.2)); sun.data.color = L.get("sun_color", (1.0, 0.93, 0.82)); sun.data.use_shadow = True
     sun.rotation_euler = Euler((math.radians(90 - elev), 0, math.radians(azim)))
@@ -1137,11 +1147,17 @@ def lighting(look="cinematic", sc=None):
     for k, (x0, x1) in enumerate(((-6.6, -2.0), (-1.5, 1.5), (2.0, 6.6))):
         nm = f"LGT_window{k}"; o = bpy.data.objects.get(nm) or light(nm, "AREA", ((x0 + x1) / 2, -6.85, 2.5), 1, c=lob)
         o.data.shape = "RECTANGLE"; o.data.size, o.data.size_y = x1 - x0, 3.6; o.rotation_euler = Euler((math.radians(-90), 0, 0))
-        o.data.energy = L["windows"] * (x1 - x0) / 4.6; o.data.color = (0.92, 0.95, 1.0); o.data.use_shadow = True
+        o.data.energy = L["windows"] * (x1 - x0) / 4.6; o.data.color = L.get("window_color", (0.92, 0.95, 1.0)); o.data.use_shadow = True
         o.location = ((x0 + x1) / 2, -6.85, 2.5)
         if k == 1:   # the doorway: people walk through a full-height panel and catch blotchy leaks, so keep it a transom strip above heads
             o.data.size_y = 0.7; o.location.z = 3.05; o.data.energy *= 0.7 / 3.6
     w = sc.world; bg = w.node_tree.nodes.get("Background"); bg.inputs["Strength"].default_value = L["sky"]
+    sky = next((n for n in w.node_tree.nodes if n.type == "TEX_SKY"), None)
+    if sky and not L.get("hdri"):                                                       # the physical sky drives the background, synced to the sun
+        w.node_tree.links.new(sky.outputs["Color"], bg.inputs["Color"])
+        for a, v in (("sun_disc", L.get("sky_disc", True)), ("dust_density", L.get("sky_dust", 1.0)), ("sun_elevation", math.radians(elev)), ("sun_rotation", math.radians(180 + azim))):
+            try: setattr(sky, a, v)
+            except (AttributeError, TypeError): pass
     if L.get("hdri"):                                                                   # real sky + city bounce (Poly Haven, CC0)
         import assets
         nt = w.node_tree; env = nt.nodes.get("ENV_hdri") or nt.nodes.new("ShaderNodeTexEnvironment"); env.name = "ENV_hdri"
@@ -1165,9 +1181,9 @@ def lighting(look="cinematic", sc=None):
                       ("shadow_ray_count", 3), ("shadow_step_count", 12), ("shadow_resolution_scale", 1.0), ("use_shadows", True)):
         try: setattr(ee, attr, val)
         except (AttributeError, TypeError): pass
-    vs = sc.view_settings; vs.view_transform = "AgX"; vs.exposure = L["exposure"]
-    try: vs.look = L["look"]
-    except TypeError: vs.look = "AgX - Medium High Contrast"
+    vs = sc.view_settings; vs.view_transform = L.get("view", "AgX"); vs.exposure = L["exposure"]
+    try: vs.look = L["look"] or "None"
+    except TypeError: vs.look = "None"
     _grade(sc, L["sat"], L["lift"], L["gain"])
     return L
 

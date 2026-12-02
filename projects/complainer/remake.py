@@ -128,7 +128,7 @@ shot(3.9, 5.9, "A4_cu", [(0, (1.1, -2.75, 1.62)), (2.0, (0.98, -2.9, 1.62))], 45
 sc.camera = SHOTS[0][3].cam
 
 # ---------------------------------------------------------------- render setup: relit hotel, only what the cameras see
-HK.eevee_quality(sc, int(os.environ.get("SAMPLES", 6)), raytrace=True); HK.lighting(os.environ.get("LOOK", "machinima"), sc)
+HK.eevee_quality(sc, int(os.environ.get("SAMPLES", 6)), raytrace=True); HK.lighting(os.environ.get("LOOK", "shtf_neutral"), sc)
 for c in ("HOTEL_floors", "HOTEL_suite", "HOTEL_petstore", "HOTEL_stairs", "HOTEL_elevators"):
     bpy.data.collections[c].hide_render = True
 for o in sc.objects:

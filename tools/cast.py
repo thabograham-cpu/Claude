@@ -63,9 +63,9 @@ def tint_clothes(body, keyword, rgb, strength=0.85):
             bw = nt.nodes.new("ShaderNodeRGBToBW")
             if src:
                 nt.links.new(src, bw.inputs[0])
-                # brighten the luminance so dark textures still carry the colour
-                mr = nt.nodes.new("ShaderNodeMath"); mr.operation = "MULTIPLY_ADD"
-                mr.inputs[1].default_value = 1.0 - strength * 0.4; mr.inputs[2].default_value = strength * 0.55
+                # the texture only adds fold/seam shading around the target colour: the old 0.47 floor turned #E34A9B into dark purple
+                mr = nt.nodes.new("ShaderNodeMath"); mr.operation = "MULTIPLY_ADD"; mr.use_clamp = False
+                mr.inputs[1].default_value = 0.3 * strength; mr.inputs[2].default_value = 1.0 - 0.15 * strength
                 nt.links.new(bw.outputs[0], mr.inputs[0])
                 nt.links.new(mr.outputs[0], mix.inputs["A"])
             else:
