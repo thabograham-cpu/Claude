@@ -71,7 +71,7 @@ cart = HK.trolley("cart", W["palette"], coll)               # brass birdcage lug
   - No flat, bright overall light.
 - **Shift Hits the Fan style (approved preset).** Every SHTF short renders with `HK.eevee_quality(sc, ...)` then `HK.lighting("shtf", sc)`.
   - The look is soft warm daylight: Khronos PBR Neutral view, no LUT, exposure 0, a clear sky with haze, warm practicals.
-  - Render at 1:1 resolution (no upscaling), with half-resolution ray tracing and full-resolution fast GI (both set by `eevee_quality`) and shadow resolution scale 1.0.
+  - Render at 1:1 resolution (no upscaling), with half-resolution ray tracing and full-resolution fast GI (both set by `eevee_quality`) and shadow resolution scale 0.5 (measured: looks the same as 1.0 at half the render time).
   - Reference: `projects/complainer/style/B_shtf_warm.png` and the contact sheet beside it.
   - Do not brighten or saturate in the grade to fix a scene; fix the light or the material.
 - **Cameras.**

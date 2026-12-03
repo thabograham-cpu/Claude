@@ -144,7 +144,7 @@ for c in ("HOTEL_floors", "HOTEL_suite", "HOTEL_petstore", "HOTEL_stairs", "HOTE
 for o in sc.objects:
     p = o.matrix_world.translation
     if o.type == "LIGHT" and o.data.type != "SUN" and (p.z > 5.5 or abs(p.x) > 9 or p.y > 6 or p.y < -14): o.hide_render = True
-sc.eevee.shadow_resolution_scale = 1.0; sc.render.film_transparent = False
+sc.eevee.shadow_resolution_scale = 0.5; sc.render.film_transparent = False   # shadows: measured same look as 1.0 at half the time
 sc.render.resolution_x, sc.render.resolution_y = (int(v) for v in os.environ.get("RES", "432x768").split("x"))
 sc.render.image_settings.file_format = "PNG"; sc.render.filepath = os.path.join(HERE, "frames", "f_")
 
