@@ -850,7 +850,7 @@ def grand_aurelia(floors=9, corridor_floors=(4, 9)):
     for i, (a, b) in enumerate(xs): block(f"W{i}", a, b, Y0, 12, rnd.choice((14, 18, 22)), P[rnd.choice(("brick", "render_grey", "stone"))], -1, shop=rnd.choice(("sign_red", "green_shop", None)))
     for i, (a, b) in enumerate(((13.1, 20.0), (30.0, 46), (46, 80))):
         block(f"E{i}", a, b, Y0, 12, rnd.choice((12, 16, 20)), P[rnd.choice(("brick", "render_grey"))], -1, shop=(None if i == 0 else "sign_red"))
-    facade = os.path.exists(AS.path("modular_urban_apartments_facade"))
+    facade = False   # the scanned apartment facade broke up into floating slabs at street level: clean procedural blocks instead
     if facade:                                                                   # scanned-texture apartment facades opposite (CC0)
         for xo in (-24.5, 27.0): AS.place("modular_urban_apartments_facade", (xo, -24.43, 0.0), 180, coll=sw)
     for i in range(10):
