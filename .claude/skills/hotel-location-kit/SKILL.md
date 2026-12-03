@@ -69,6 +69,11 @@ cart = HK.trolley("cart", W["palette"], coll)               # brass birdcage lug
   - Low-energy ceiling fills only.
   - The sun and sky come in through the entrance.
   - No flat, bright overall light.
+- **Shift Hits the Fan style (approved preset).** Every SHTF short renders with `HK.eevee_quality(sc, ...)` then `HK.lighting("shtf", sc)`.
+  - The look is soft warm daylight: Khronos PBR Neutral view, no LUT, exposure 0, a clear sky with haze, warm practicals.
+  - Render at 1:1 resolution (no upscaling), with half-resolution ray tracing and full-resolution fast GI (both set by `eevee_quality`) and shadow resolution scale 1.0.
+  - Reference: `projects/complainer/style/B_shtf_warm.png` and the contact sheet beside it.
+  - Do not brighten or saturate in the grade to fix a scene; fix the light or the material.
 - **Cameras.**
   - Run every shot camera through `keep_inside`.
   - Shots facing a wall of the set must still find a wall, not void: check stills.

@@ -48,16 +48,19 @@ DIRECT = {
     "INF": dict(spec=dict(name="INF", preset="arrogant", role="primary", pose="phone_selfie_R", intent="sell his free five-star life to the stream",
                           look=[(0.0, "self:phone"), (0.85, "F1"), (1.55, "self:phone"),
                                 (3.95, (0.83, -2.53, 1.66)), (4.75, CHANDELIER), (5.25, (-4.5, -2.0, 1.4))],   # 'His trick?': a sideways knowing look, then the hunt
-                          beats=[(1.05, "accent", "scoff"), (2.95, "accent", "beat"), (4.05, "react", "mischief"), (4.25, "accent", "nod")]),
+                          beats=[(0.35, "accent", "adjust_phone"), (1.05, "accent", "scoff"), (2.2, "accent", "adjust_phone"),   # re-grips: the selfie arm is never locked
+                                 (2.95, "accent", "beat"), (4.05, "react", "mischief"), (4.25, "accent", "nod")]),
                 gestures=[dict(SELFIE_A, on=0.0, off=1.75, hold_in=True), dict(SELFIE_B, on=2.05, off=3.55, dur=0.4),
                           dict(side="L", kind="point", on=1.05, off=1.45, target=(-0.4, -5.6, 1.45), dur=0.3),   # 'you getting this?' at F1's phone
                           dict(side="L", kind="present", on=3.0, off=3.6, target=(-2.5, -2.0, 3.0), dur=0.45),  # 'for free' - the lobby is his
                           dict(LOW, on=4.0, dur=0.55)]),                                                         # phone comes down for 'His trick?'
-    "F1": dict(spec=dict(A.filmer("F1", "INF", END_S, seed=1, react=[(1.3, "laugh")]), preset="neutral", pose="phone_film"),
+    "F1": dict(spec=dict(A.filmer("F1", "INF", END_S, seed=1, react=[(0.7, "phone_tap"), (1.3, "laugh"), (3.6, "phone_tap")]), preset="neutral", pose="phone_film"),  # taps zoom, own rhythm
                gestures=[dict(side="R", kind="hold", hand=FILM_R, aim=inf_eyes(), on=0.0, hold_in=True, sway=0.015),
                          dict(side="L", kind="hold", hand=FILM_L, aim=inf_eyes(), on=0.0, hold_in=True, sway=0.012)]),
-    "F2": dict(spec=dict(A.filmer("F2", "INF", END_S, seed=2, react=[(3.2, "nod")]), preset="neutral", pose="phone_film"),
-               gestures=[dict(side="R", kind="hold", hand=(-0.12, -0.36, -0.1), aim=inf_eyes(), on=0.0, hold_in=True, sway=0.018)]),  # one-handed
+    "F2": dict(spec=dict(A.filmer("F2", "INF", END_S, seed=2, react=[(2.75, "phone_tap"), (3.2, "nod")]), preset="neutral", pose="phone_film"),
+               gestures=[dict(side="R", kind="hold", hand=(-0.12, -0.36, -0.1), aim=inf_eyes(), on=0.0, off=2.3, hold_in=True, sway=0.018),  # one-handed
+                         dict(side="R", kind="hold", at="head", hand=(-0.08, -0.3, -0.42), sway=0.008, on=2.65, off=3.1, dur=0.4),  # drops it to check the clip
+                         dict(side="R", kind="hold", hand=(-0.12, -0.36, -0.1), aim=inf_eyes(), on=3.5, sway=0.018, dur=0.4)]),      # and back up
 }
 for n, d in DIRECT.items(): d["spec"]["name"] = n
 res = {}
@@ -120,21 +123,28 @@ def shot(t0, t1, name, keys, lens, subject, size, aim=None, **kw):
 shot(0.0, 1.36, "A1_track", [(0, (1.55, -5.05, 1.5)), (1.36, (1.45, -3.75, 1.5))], 28, "INF", "wide", lead=0.2, drop=0.3)
 # 2  1.36-2.56  the reveal, motivated by following them in: from behind on the red carpet, the camera rises with them and the
 #    doorway opens on the lobby - chandelier, columns, the desk and the gold lettering
-shot(1.36, 2.56, "A2_reveal", [(0, (1.3, -16.6, 1.0)), (1.2, (1.0, -15.4, 1.9))], 24, "INF", "wide", aim=(0.0, -9.0, 3.5))  # out past the canopy: lettering, five stars, doors
+#    He stays the subject (~half the frame height): the camera follows him through the brass doors and rises, the aim held
+#    above his head so the chandelier and the walnut wall with the gold lettering open up ahead of him.
+shot(1.36, 2.56, "A2_reveal", [(0, (0.85, -9.3, 1.4)), (1.2, (0.7, -8.0, 1.85))], 24, "INF", "wide", lead=0.15, drop=-0.45, lag=0.15)
 # 3  2.56-3.90  medium side-tracking from his right: 'for free' - the arm sweep while he strides, then he slows
 shot(2.56, 3.9, "A3_side", [(0, (2.3, -4.15, 1.5)), (1.34, (2.15, -3.2, 1.5))], 35, "INF", "med", lead=0.12, drop=0.22)
 # 4  3.90-5.90  controlled facial close-up, slight push-in: the phone comes down, the knowing smirk, the eyes go hunting
 shot(3.9, 5.9, "A4_cu", [(0, (1.1, -2.75, 1.62)), (2.0, (0.98, -2.9, 1.62))], 45, "INF", "cu", lag=0.12, drop=0.0)  # 1.5 -> 1.3 m push-in
 sc.camera = SHOTS[0][3].cam
+# close-up fill: the lobby windows backlit his face; a soft bounce from camera side, as if off the marble (A4 only)
+fl = bpy.data.lights.new("LGT_cu_fill", "AREA"); fl.size = 1.2; fl.color = (1.0, 0.93, 0.86)
+fo = bpy.data.objects.new("LGT_cu_fill", fl); sc.collection.objects.link(fo); fo.location = (1.05, -2.55, 1.45)
+fo.rotation_euler = (Vector(eyes("INF", N)) - fo.location).to_track_quat("-Z", "Y").to_euler()
+for f, e in ((1, 0.0), (SHOTS[3][1] - 1, 0.0), (SHOTS[3][1], float(os.environ.get("FILL", 18)))): fl.energy = e; fl.keyframe_insert("energy", frame=f)
 
 # ---------------------------------------------------------------- render setup: relit hotel, only what the cameras see
-HK.eevee_quality(sc, int(os.environ.get("SAMPLES", 6)), raytrace=True); HK.lighting(os.environ.get("LOOK", "shtf_neutral"), sc)
+HK.eevee_quality(sc, int(os.environ.get("SAMPLES", 6)), raytrace=True); HK.lighting(os.environ.get("LOOK", "shtf"), sc)
 for c in ("HOTEL_floors", "HOTEL_suite", "HOTEL_petstore", "HOTEL_stairs", "HOTEL_elevators"):
     bpy.data.collections[c].hide_render = True
 for o in sc.objects:
     p = o.matrix_world.translation
     if o.type == "LIGHT" and o.data.type != "SUN" and (p.z > 5.5 or abs(p.x) > 9 or p.y > 6 or p.y < -14): o.hide_render = True
-sc.eevee.shadow_resolution_scale = 0.5; sc.render.film_transparent = False
+sc.eevee.shadow_resolution_scale = 1.0; sc.render.film_transparent = False
 sc.render.resolution_x, sc.render.resolution_y = (int(v) for v in os.environ.get("RES", "432x768").split("x"))
 sc.render.image_settings.file_format = "PNG"; sc.render.filepath = os.path.join(HERE, "frames", "f_")
 

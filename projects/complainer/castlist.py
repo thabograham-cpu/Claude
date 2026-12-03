@@ -3,7 +3,7 @@ Used by storyboard.py (all five) and by face tests that only need one or two peo
 import cast
 
 CAST = {
-    "INF": dict(gender=1, age=0.4, height=0.6, weight=0.45, skin="young_caucasian_male2", hair="short03",
+    "INF": dict(gender=1, age=0.4, height=0.6, weight=0.45, skin="young_caucasian_male2", hair="culturalibre_hair_05",
                 clothes=["elvs_hooded_sweat_jacket1", "punkduck_male_classic_jeans", "culturalibre_sneakers"],
                 colors={"hooded": "e34a9b", "jeans": "292c32", "sneakers": "f5f5f5"}),
     "CLK": dict(gender=1, age=0.38, height=0.55, weight=0.42, skin="young_asian_male", hair="short02",

@@ -631,7 +631,8 @@ def grand_aurelia(floors=9, corridor_floors=(4, 9)):
         x = sx * 5.0
         rug(f"seat{sx}", x - 1.4, -5.6, x + 1.4, -2.6, 0.0, P, lob)
         AS.place("GlamVelvetSofa" if sx < 0 else "SheenWoodLeatherSofa", (sx * 6.3, -4.1, 0), -sx * 90, coll=lob)     # faces the room
-        for y in (-5.0, -3.2): AS.place("ChairDamaskPurplegold" if sx < 0 else "SheenChair", (sx * 3.85, y, 0), sx * 90, coll=lob)
+        for y in (-5.0, -3.2): AS.place("SheenChair",   # the purple damask chair broke the SHTF palette
+                                     (sx * 3.85, y, 0), sx * 90, coll=lob)
         AS.place("SpecularSilkPouf", (x + sx * 0.2, -5.3, 0), 0, coll=lob)
         table(f"coffee{sx}", (x, -4.1, 0), P, lob)
         table(f"side{sx}", (sx * 6.35, -5.55, 0), P, lob, 0.45, 0.45, 0.55, lamp=True)
@@ -785,7 +786,7 @@ def grand_aurelia(floors=9, corridor_floors=(4, 9)):
     for x in (-2.4, 2.4): light(f"LGT_canopy{x:+.0f}", "SPOT", (x, -8.8, 3.8), 300, (1.0, 0.82, 0.58), 0.1, aim=(x, -8.8, 0), c=ex)
     for x in (-2.3, 2.3): plant(f"topiary{x:+.0f}", (x, -7.8, 0), P, ex, 1.0, "topiary")
     m2 = MB("EXT_details", ex)
-    for k, x in enumerate((-2.2, 0.0, 2.2)):                                     # flags on poles above the canopy
+    for k, x in enumerate((-4.4, 4.4)):                                          # flags beside the canopy: centred poles crossed the sign
         m2.rod((x, -7.3, 4.6), (x, -9.0, 6.4), 0.03, P["brass"]); m2.box((x - 0.006, -8.95, 5.35), (x + 0.006, -7.9, 6.25), P["flag"])
     for x in (-1.75, 1.75):                                                     # entrance lanterns
         m2.box((x - 0.08, -7.3, 2.4), (x + 0.08, -7.25, 2.75), P["black"]); m2.cyl((x, -7.42, 2.6), 0.07, 0.24, P["warm_light"], seg=12)
@@ -956,7 +957,8 @@ def eevee_quality(sc=None, samples=12, raytrace=True, shadow_scale=0.5):
         try: setattr(ee, attr, val)
         except (AttributeError, TypeError): pass
     try:
-        ee.ray_tracing_options.resolution_scale = "4"; ee.ray_tracing_options.use_denoise = True
+        ee.ray_tracing_options.resolution_scale = "2"; ee.ray_tracing_options.use_denoise = True   # "4" (quarter-res) was a grain source
+        ee.fast_gi_resolution = "1"
     except (AttributeError, TypeError): pass
     sc.view_settings.view_transform = "AgX"
     try: sc.view_settings.look = "AgX - Medium High Contrast"
@@ -1105,6 +1107,7 @@ _SHTF = dict(sun=(2.4, 42, 20), sun_angle=6.0, sky=0.12, sky_disc=False, sky_dus
 LOOKS.update(shtf_neutral=_SHTF,
              shtf_warm=dict(_SHTF, sun=(2.4, 34, 20), sun_color=(1.0, 0.88, 0.74), practical_color=(1.0, 0.78, 0.55), gain=(1.03, 1.0, 0.96)),
              shtf_game=dict(_SHTF, sun=(2.7, 42, 20), sun_angle=4.0, sat=1.15, lift=(0.99, 0.99, 1.0), gain=(1.02, 1.01, 1.0)))
+LOOKS["shtf"] = LOOKS["shtf_warm"]   # the approved Shift Hits the Fan style (style test B2, 2026-12-03): use this for every SHTF short
 REFLECTANCE = {"HK_Marble": ((0.945, 0.933, 0.91), (0.78, 0.76, 0.73)), "HK_Plaster": ((0.91, 0.875, 0.816), None),   # the SHTF palette
                "HK_PlasterCool": ((0.86, 0.85, 0.82), None), "HK_Ceiling": ((0.92, 0.91, 0.88), None),
                "HK_StairPaint": ((0.8, 0.79, 0.75), None), "HK_Limestone": ((0.89, 0.86, 0.8), None)}

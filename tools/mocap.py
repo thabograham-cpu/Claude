@@ -583,8 +583,10 @@ def perform(rig, R, perf, f0=1, spec=None, gestures=(), rigs=None, speech=None, 
     for a in adds:
         for b, v in (lean or {}).items():
             o = a.get(b, (0.0, 0.0, 0.0)); a[b] = (o[0] + v[0], o[1] + v[1], o[2] + v[2])
-    R.add_layer(bases, adds, R.ADD_BONES + tuple(lean or ()))
+    bones = R.ADD_BONES + tuple(lean or ()); arm = tuple(b for b in bones if b.startswith(R.ARM))
+    R.add_layer(bases, adds, tuple(b for b in bones if b not in arm))
     R.arm_layer(perf, bases, gestures, fps)
+    R.add_layer(bases, adds, arm)   # after the gestures: their IK used to overwrite breathing, re-grips and wrist accents (stiff held phones)
     R.key(perf, f0, bases)
     return bases, pl
 
