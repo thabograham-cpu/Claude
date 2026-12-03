@@ -828,8 +828,7 @@ def grand_aurelia(floors=9, corridor_floors=(4, 9)):
             mb.box((t - 0.6, -11.6, -0.02), (t + 0.6, -10.4, 0.01), P["soil"]); trees.append(t)
     mb.done()
     for t in trees: plant(f"tree{t}", (t, -11.0, 0), P, sw, 2.6, "fern", t)
-    AS.place("fire_hydrant", (3.9, -11.35, 0), 0, coll=sw); AS.place("metal_trash_can", (-4.3, -11.3, 0), 0, coll=sw, height=0.95)
-    AS.place("fire_hydrant", (-18.0, -20.6, 0), 180, coll=sw); AS.place("metal_trash_can", (9.0, -20.5, 0), 180, coll=sw, height=0.95)
+    AS.place("fire_hydrant", (3.9, -11.35, 0), 0, coll=sw); AS.place("fire_hydrant", (-18.0, -20.6, 0), 180, coll=sw)   # rusty scanned bins dropped: no weathering on SHTF streets
     for x in (-12, 12): light(f"LGT_street{x:+d}", "POINT", (x, -12.5, 4.5), 250, (1.0, 0.78, 0.5), 0.2, c=sw)
     import random
     rnd = random.Random(7)
